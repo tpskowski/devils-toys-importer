@@ -1,0 +1,7 @@
+# Store text with LF so checkouts match across Windows, macOS, Linux, and CI.
+# The same policy as the application this writes bundles for.
+* text=auto eol=lf
+
+# Placeholder art and music are bytes, not text.
+*.png binary
+*.mp3 binary
