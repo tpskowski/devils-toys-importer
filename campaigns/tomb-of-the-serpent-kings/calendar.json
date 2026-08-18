@@ -1,0 +1,44 @@
+{
+  "year": 812,
+  "month": 0,
+  "day": 14,
+  "segment": 0,
+  "daysPerWeek": 7,
+  "daysPerMonth": 30,
+  "dayNames": [
+    "Moonday",
+    "Toilday",
+    "Wealday",
+    "Oathday",
+    "Fireday",
+    "Starday",
+    "Sunday"
+  ],
+  "monthNames": [
+    "Frostfall",
+    "Thaw",
+    "Greening",
+    "Highsun",
+    "Harvest",
+    "Dying"
+  ],
+  "segmentNames": [
+    "Day",
+    "Night"
+  ],
+  "events": [
+    {
+      "id": "serpent-fair",
+      "name": "The Serpent Fair",
+      "cadence": "holiday",
+      "day": 3,
+      "month": 2
+    },
+    {
+      "id": "market-day",
+      "name": "Market day in Vane's Cross",
+      "cadence": "weekly",
+      "day": 5
+    }
+  ]
+}

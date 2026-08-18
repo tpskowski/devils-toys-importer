@@ -1,0 +1,12 @@
+{
+  "app": "devils-toys-campaign",
+  "bundleVersion": 1,
+  "campaignId": "tomb-of-the-serpent-kings",
+  "name": "Tomb of the Serpent Kings",
+  "version": "1.0",
+  "system": "*",
+  "exportedAt": "2026-08-18T00:00:00.000Z",
+  "licenses": [
+    "CC BY-SA 4.0"
+  ]
+}

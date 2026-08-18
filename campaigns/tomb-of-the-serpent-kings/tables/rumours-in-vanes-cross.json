@@ -1,0 +1,113 @@
+{
+  "formatVersion": 1,
+  "setName": "Rumours in Vane's Cross",
+  "tables": [
+    {
+      "name": "What They Say About the Keep",
+      "dice": "d6",
+      "columns": [
+        "Roll",
+        "Rumour",
+        "True?"
+      ],
+      "rows": [
+        {
+          "label": "1",
+          "min": 1,
+          "max": 1,
+          "cells": [
+            "The Baron has not been seen since the digging stopped.",
+            "Yes"
+          ]
+        },
+        {
+          "label": "2",
+          "min": 2,
+          "max": 2,
+          "cells": [
+            "Brann came up white and has not been down since.",
+            "Yes"
+          ]
+        },
+        {
+          "label": "3",
+          "min": 3,
+          "max": 3,
+          "cells": [
+            "There is gold under the cistern.",
+            "There is something under the cistern."
+          ]
+        },
+        {
+          "label": "4",
+          "min": 4,
+          "max": 4,
+          "cells": [
+            "The walls move when you are not looking.",
+            "Yes, and that is the least of it."
+          ]
+        },
+        {
+          "label": "5",
+          "min": 5,
+          "max": 5,
+          "cells": [
+            "Lady Vane bricked up the cellar to keep something in.",
+            "She bricked it up twice."
+          ]
+        },
+        {
+          "label": "6",
+          "min": 6,
+          "max": 6,
+          "cells": [
+            "The serpent kings were not kings.",
+            "No. They were kings."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "What Is In the Rubble",
+      "dice": "d6",
+      "columns": [
+        "Roll",
+        "Found"
+      ],
+      "rows": [
+        {
+          "label": "1-2",
+          "min": 1,
+          "max": 2,
+          "cells": [
+            "Nothing, and the sound of digging somewhere below."
+          ]
+        },
+        {
+          "label": "3-4",
+          "min": 3,
+          "max": 4,
+          "cells": [
+            "A tally-stick in green bronze, worth 5gp to the right buyer."
+          ]
+        },
+        {
+          "label": "5",
+          "min": 5,
+          "max": 5,
+          "cells": [
+            "A door that was not there when you came in."
+          ]
+        },
+        {
+          "label": "6",
+          "min": 6,
+          "max": 6,
+          "cells": [
+            "A hand, mummified, still holding a key."
+          ]
+        }
+      ]
+    }
+  ]
+}

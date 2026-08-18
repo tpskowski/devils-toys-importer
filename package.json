@@ -1,0 +1,14 @@
+{
+  "name": "devils-toys-importer",
+  "version": "1.0.0",
+  "description": "Prepare campaign bundles for The Devil's Toys",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=22.5" },
+  "scripts": {
+    "check": "node tools/check.mjs",
+    "build": "node tools/build.mjs",
+    "art": "node tools/placeholder-art.mjs"
+  },
+  "license": "CC0-1.0"
+}

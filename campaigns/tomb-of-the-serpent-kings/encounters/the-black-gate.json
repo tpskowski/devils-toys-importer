@@ -1,0 +1,23 @@
+{
+  "name": "The Black Gate",
+  "notes": "The priest is mid-rite in the Cistern and will not be interrupted by conversation.\nVane is at the Gatehouse and will bar it the moment anything goes wrong.\n\nIf the party talks first, this is not a fight. It becomes one on the eleventh minute.",
+  "individualInitiative": false,
+  "map": "maps/under-halls.png",
+  "zones": [
+    "The Gatehouse",
+    "The Cistern"
+  ],
+  "sides": [],
+  "combatants": [
+    {
+      "npc": "npcs/the-serpent-priest.json",
+      "zone": "The Cistern",
+      "sortOrder": 0
+    },
+    {
+      "npc": "npcs/lady-vane.json",
+      "zone": "The Gatehouse",
+      "sortOrder": 1
+    }
+  ]
+}

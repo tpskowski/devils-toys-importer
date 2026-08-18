@@ -1,0 +1,21 @@
+{
+  "added": [
+    {
+      "listKey": "inventory",
+      "name": "Serpent Blade",
+      "spec": "d8",
+      "detail": "Green bronze, from the third hall. Bites deeper into things that were once men.",
+      "cost": "20gp",
+      "category": ""
+    },
+    {
+      "listKey": "inventory",
+      "name": "Brann's Map",
+      "spec": "",
+      "detail": "Charcoal on the back of a grain tally. Wrong about the cistern in one place, and he knows it.",
+      "cost": "",
+      "category": ""
+    }
+  ],
+  "retired": []
+}
