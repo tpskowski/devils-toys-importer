@@ -8,7 +8,8 @@
   "scripts": {
     "check": "node tools/check.mjs",
     "build": "node tools/build.mjs",
-    "art": "node tools/placeholder-art.mjs"
+    "art": "node tools/placeholder-art.mjs",
+    "test": "node --test tools/*.test.mjs"
   },
   "license": "CC0-1.0"
 }

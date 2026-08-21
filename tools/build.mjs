@@ -13,7 +13,9 @@ import { filesUnder, zip } from "./zip.mjs";
 
 const target = process.argv[2];
 if (!target) {
-  console.error("Usage: node tools/build.mjs <campaign directory> [--out <directory>]");
+  console.error(
+    "Usage: node tools/build.mjs <campaign directory> [--system <system repository>] [--out <directory>]"
+  );
   process.exit(2);
 }
 
@@ -21,7 +23,14 @@ const root = path.resolve(target);
 const outIndex = process.argv.indexOf("--out");
 const outDirectory = path.resolve(outIndex > 0 ? process.argv[outIndex + 1] : "dist");
 
-const { problems, notes } = check(root);
+const systemIndex = process.argv.indexOf("--system");
+const systemRoot = systemIndex > 0 ? process.argv[systemIndex + 1] : undefined;
+if (systemIndex > 0 && !systemRoot) {
+  console.error("--system needs a system repository path.");
+  process.exit(2);
+}
+
+const { problems, notes } = check(root, { systemRoot });
 for (const line of notes) console.log(`note  ${line}`);
 if (problems.length) {
   for (const line of problems) console.error(`WRONG ${line}`);

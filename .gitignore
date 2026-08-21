@@ -1,2 +1,11 @@
 node_modules/
 dist/
+
+# The two worked examples belong to the repository. A campaign you write beside
+# them is yours, and is not something a clone of this kit should carry.
+/campaigns/*
+!/campaigns/sample-harbour-map-pack/
+!/campaigns/sample-vaults-under-vane/
+
+# Local source books and extraction work used to author campaign bundles.
+/sources/

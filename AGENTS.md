@@ -34,6 +34,8 @@ Work in a directory under `campaigns/`, then run `node tools/check.mjs campaigns
 
 Nothing else. **No nested folders** — `maps/level-1/keep.png` is refused. No other files beside the four at the root.
 
+That includes your own working files. The document you are adapting, a listing of the art you pulled out of it, notes to yourself — none of them have a folder, and each one is a refusal that names it. Keep them outside the campaign directory, or put the ones a GM would actually want into `references/` as Markdown. Everything inside the directory is either part of the bundle or a reason it will not import.
+
 ## Unknown fields are refused
 
 Every JSON file below except `manifest.json` and `tables/*.json` is read **strictly**: a key that is not in its schema fails the import and names the file. Do not add `description`, `notes`, `id`, `tags`, or anything else you think would be helpful. If a piece of information has nowhere to go in these schemas, put it in `campaign.md` or in a field that is already prose (`notes`, `detail`).
@@ -52,6 +54,18 @@ Three things are decided by the **game system** the room runs, not by you:
 
 The reliable way to learn a system's vocabulary: the GM opens Room Config → Campaign → **Export this room** and sends you the zip. Its `npcs/`, `items/`, and `encounters/` are written in that system's own terms.
 
+If the system repository is available, pass it to the checker as well:
+
+```bash
+node tools/check.mjs campaigns/<name> --system ../devils-toys-monolith
+```
+
+The checker then verifies the manifest id, statblock fields and value types,
+item lists and retired catalogue ids, encounter sides and initiative model,
+hireling support, and shared asset kinds against that repository's current
+`system.json` and `items.json`. This verifies vocabulary; it does not decide how
+another game's mechanics should be converted into it.
+
 ## The files
 
 ### `manifest.json`
@@ -62,8 +76,8 @@ Unknown keys are ignored here rather than refused, but do not rely on it.
 {
   "app": "devils-toys-campaign",
   "bundleVersion": 1,
-  "campaignId": "tomb-of-the-serpent-kings",
-  "name": "Tomb of the Serpent Kings",
+  "campaignId": "sample-vaults-under-vane",
+  "name": "The Vaults Under Vane",
   "version": "1.0",
   "system": "*",
   "exportedAt": "2026-08-18T00:00:00.000Z",
@@ -72,7 +86,7 @@ Unknown keys are ignored here rather than refused, but do not rely on it.
 ```
 
 - `app` and `bundleVersion` are exactly these values.
-- `campaignId` matches `^[a-z0-9][a-z0-9-]{0,63}$`. **It is the campaign's identity forever**: a room remembers what an import left, keyed on this, so a corrected version of the same campaign must keep the same `campaignId` or it will land as a second campaign beside the first.
+- `campaignId` matches `^[a-z0-9][a-z0-9-]{0,63}$`. **It is the campaign's identity forever**: a room remembers what an import left, keyed on this, so a corrected version of the same campaign must keep the same `campaignId` or it will land as a second campaign beside the first. The examples in this repository prefix theirs `sample-` so they stand apart from real work; name yours for the campaign, not for this kit.
 - `system` is a system id matching `^[a-z][a-z0-9-]{1,31}$`, or `"*"` for a campaign that needs none.
 - `version` is free text and is shown to the GM. Move it on when you revise a campaign.
 
@@ -88,7 +102,7 @@ Every key optional.
 
 ```json
 {
-  "name": "The Tomb of the Serpent Kings",
+  "name": "The Vaults Under Vane",
   "theme": "grim",
   "calendarEnabled": true,
   "musicEnabled": true,
@@ -115,7 +129,7 @@ Not strict, but every key below is required except `revision` and `segmentsPerDa
   "dayNames": ["Moonday", "Toilday", "Wealday", "Oathday", "Fireday", "Starday", "Sunday"],
   "monthNames": ["Frostfall", "Thaw", "Greening"],
   "segmentNames": ["Day", "Night"],
-  "events": [{ "id": "serpent-fair", "name": "The Serpent Fair", "cadence": "holiday", "day": 3, "month": 1 }]
+  "events": [{ "id": "bronze-fair", "name": "The Bronze Fair", "cadence": "holiday", "day": 3, "month": 1 }]
 }
 ```
 
@@ -160,6 +174,8 @@ Every track is a path into `audio/`, and one that is not there is refused rather
 
 `notes` is Markdown and is where everything the schema has no field for belongs. `statblock` keys are the system's; `{}` is fine and an unknown key is dropped with a report rather than refusing the import.
 
+An NPC carries no art. There is no `portrait` field here and adding one is refused — the commonest mistake when adapting a book full of character portraits. Put the picture in `references/`, name it in `references/index.json`, and let the NPC and the handout share a name. Only `hirelings/` and `assets/` carry portraits.
+
 The **file name is the NPC's identity** for the rest of the bundle: encounters point at `npcs/lady-vane.json`.
 
 ### `encounters/*.json` — strict
@@ -195,7 +211,7 @@ An imported encounter is always prepared, never running.
   "added": [
     {
       "listKey": "inventory",
-      "name": "Serpent Blade",
+      "name": "The Green Blade",
       "spec": "d8",
       "detail": "Green bronze. Bites deeper into things that were once men.",
       "cost": "20gp",
@@ -229,22 +245,23 @@ Random tables, in the shape The Devil's Tables writes them. Not strict, but the 
 ```json
 {
   "formatVersion": 1,
-  "setName": "Rumours in the Tomb",
+  "setName": "Rumours in the Vaults",
   "tables": [
     {
       "name": "Rumours",
       "dice": "d6",
       "columns": ["Roll", "Rumour"],
       "rows": [
-        { "label": "1-3", "min": 1, "max": 3, "cells": ["The tomb moves at night."] },
-        { "label": "4-6", "min": 4, "max": 6, "cells": ["It does not, and that is worse."] }
+        { "label": "1-3", "min": 1, "max": 3, "cells": ["The vaults move at night."] },
+        { "label": "4-6", "min": 4, "max": 6, "cells": ["They do not, and that is worse."] }
       ]
     }
   ]
 }
 ```
 
-- `dice` matches `^\d*d(100|66|44|30|20|12|10|8|6|4)$` — `d6`, `2d6`, `d66`, `d100`.
+- `dice` matches `^\d*d(100|66|44|30|20|12|10|8|6|5|4)$` — `d6`, `2d6`, `d5`, `d66`, `d100`. `d44` and `d66` are read as digit pairs, so a d66 table covers 11–66 rather than 1–66.
+- **A die that is not on that list is refused, and the whole set with it.** A source written for `d3`, `d7`, or `d16` imports fine once it is remapped onto a die that is: a three-row `d3` table becomes a `d6` whose rows are `1-2`, `3-4`, `5-6`, which rolls exactly the same odds. Never squeeze rows onto a die that does not divide evenly — a `d3` on a `d10` gives the first row a bigger share than the others, and the table stops meaning what its author wrote.
 - Rows must cover ascending, non-overlapping ranges. `cells` has one entry per column after the roll column.
 - **Do not write `tags`.** A tag the destination server has never heard of refuses the whole set. Leave them out and let the GM tag it.
 - Imported sets land in the **server-wide** table catalogue, named for the campaign. Say so in `campaign.md` if you are shipping many.
@@ -265,8 +282,8 @@ Maps and music are the whole of a campaign's size; everything else is kilobytes.
 Run the checker. It catches what the importer would refuse, without needing a server:
 
 ```bash
-node tools/check.mjs campaigns/<name>
-node tools/build.mjs campaigns/<name>
+node tools/check.mjs campaigns/<name> [--system ../devils-toys-<id>]
+node tools/build.mjs campaigns/<name> [--system ../devils-toys-<id>]
 ```
 
 The checker is a courtesy, not the authority — the application decides. But if the checker complains, the import will too.
@@ -278,5 +295,6 @@ The format will accept a campaign that is technically fine and useless at the ta
 - **Names a GM can say out loud.** "The Under Halls", not "map-02".
 - **`notes` that answer what a GM asks mid-sentence**: what this person wants, what they will lie about, what happens if the party attacks. Not a restatement of the statblock.
 - **Zones that mean something.** "Gatehouse" and "Courtyard" tell a GM where people are; "Zone 1" and "Zone 2" do not.
+- **Nothing that points at a page.** "See pg. 36" is the commonest thing left behind when a book becomes a campaign, and it means nothing in a room. Name the NPC, the map, or the table instead.
 - **A `campaign.md` that says what to do first.** A GM opening a strange campaign wants one paragraph: what this is, and where to start.
 - **Fewer, better encounters.** Three prepared fights that matter beat twenty that are a statblock and a room name.

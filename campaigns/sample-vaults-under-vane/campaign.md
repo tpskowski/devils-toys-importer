@@ -1,4 +1,4 @@
-# Tomb of the Serpent Kings
+# The Vaults Under Vane
 
 A starter dungeon under a ruined keep, for a party that has never been underground
 before. It teaches the things a dungeon expects you to know — that doors are worth

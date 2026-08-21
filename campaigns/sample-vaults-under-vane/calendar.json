@@ -28,8 +28,8 @@
   ],
   "events": [
     {
-      "id": "serpent-fair",
-      "name": "The Serpent Fair",
+      "id": "bronze-fair",
+      "name": "The Bronze Fair",
       "cadence": "holiday",
       "day": 3,
       "month": 2
