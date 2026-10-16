@@ -1,0 +1,10 @@
+{
+  "name": "The Vaults Under Vane",
+  "theme": "grim",
+  "calendarEnabled": true,
+  "musicEnabled": true,
+  "mapNotationEnabled": false,
+  "wikiEnabled": true,
+  "dice3dEnabled": false,
+  "dice3dTheme": "room"
+}

@@ -10,7 +10,7 @@
   "sides": [],
   "combatants": [
     {
-      "npc": "npcs/the-serpent-priest.json",
+      "npc": "npcs/the-bronze-priest.json",
       "zone": "The Cistern",
       "sortOrder": 0
     },

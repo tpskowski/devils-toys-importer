@@ -1,7 +1,7 @@
 {
   "app": "devils-toys-campaign",
   "bundleVersion": 1,
-  "campaignId": "harbour-map-pack",
+  "campaignId": "sample-harbour-map-pack",
   "name": "Harbour Map Pack",
   "version": "1.0",
   "system": "*",

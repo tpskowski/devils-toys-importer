@@ -1,4 +1,4 @@
-# Tomb of the Serpent Kings
+# The Vaults Under Vane
 
 A starter dungeon under a ruined keep, for a party that has never been underground
 before. It teaches the things a dungeon expects you to know — that doors are worth
@@ -14,3 +14,7 @@ no lists, and its one fight names no sides — so it imports into any room, what
 it is running, and you fill those in at your table.
 
 The art is placeholder: flat colours the right shape. Replace it.
+
+Open **The Keep — GM notes** in the Wiki for the private map legend. The two
+random tables arrive together as a set in the server-wide table catalogue,
+where every room can read them.

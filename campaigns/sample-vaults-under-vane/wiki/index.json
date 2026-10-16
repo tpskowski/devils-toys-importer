@@ -1,0 +1,12 @@
+{
+  "files": [
+    {
+      "file": "places/the-keep.md",
+      "title": "The Keep — GM notes",
+      "sortOrder": 0,
+      "visible": false,
+      "map": "maps/the-keep.png"
+    }
+  ],
+  "folders": [{ "path": "places", "sortOrder": 0 }]
+}

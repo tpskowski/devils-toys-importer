@@ -6,7 +6,6 @@
       "name": "What They Say About the Keep",
       "dice": "d6",
       "columns": [
-        "Roll",
         "Rumour",
         "True?"
       ],
@@ -61,7 +60,7 @@
           "min": 6,
           "max": 6,
           "cells": [
-            "The serpent kings were not kings.",
+            "The bronze kings were not kings.",
             "No. They were kings."
           ]
         }
@@ -71,7 +70,6 @@
       "name": "What Is In the Rubble",
       "dice": "d6",
       "columns": [
-        "Roll",
         "Found"
       ],
       "rows": [

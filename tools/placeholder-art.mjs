@@ -83,7 +83,7 @@ function silentMp3(seconds = 1) {
 }
 
 const here = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
-const campaign = path.join(here, "..", "campaigns", "tomb-of-the-serpent-kings");
+const campaign = path.join(here, "..", "campaigns", "sample-vaults-under-vane");
 
 const art = [
   ["maps/the-keep.png", png(320, 240, [58, 48, 42])],
@@ -92,7 +92,7 @@ const art = [
   ["scenes/the-black-gate.png", png(320, 180, [22, 20, 26])],
   ["references/heraldry-of-vane.png", png(200, 200, [70, 40, 40])],
   ["hirelings/brann.png", png(160, 160, [52, 44, 36])],
-  ["audio/a-dirge-for-the-tomb.mp3", silentMp3()]
+  ["audio/a-dirge-for-the-vaults.mp3", silentMp3()]
 ];
 
 for (const [relative, bytes] of art) {
