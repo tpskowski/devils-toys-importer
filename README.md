@@ -14,6 +14,8 @@ A campaign is a room's worth of prepared material in one file — maps, scenes, 
 | [`tools/check.mjs`](tools/check.mjs) | Says what the importer would refuse, without needing a server. |
 | [`tools/build.mjs`](tools/build.mjs) | Checks, then zips. |
 
+Supports current bundle version 2 and legacy version 1. Wiki pages, room dice settings, and portable item keys travel with current room exports.
+
 No dependencies. Node 22 or newer, and nothing else — clone it and run it.
 
 ## Using it
@@ -67,7 +69,8 @@ sample-vaults-under-vane/
 ├── hirelings/           one .json each, plus portraits
 ├── assets/              ships, strongholds — whatever the system has
 ├── obligations/         what the party owes
-└── tables/              random tables
+├── tables/              random tables
+└── wiki/                notebook Markdown, nested folders, optional index.json
 ```
 
 **A folder's name is what makes its contents what they are.** A zip holding nothing but `maps/*.png` is a complete, valid campaign. Everything else only adds detail.
@@ -76,7 +79,7 @@ sample-vaults-under-vane/
 
 Both are prefixed `sample-` so they stand apart from whatever you write beside them, which git ignores.
 
-**[`campaigns/sample-vaults-under-vane`](campaigns/sample-vaults-under-vane)** — one of everything: three maps, a scene, two handouts, music and a playlist, three NPCs, a hireling with a portrait, a debt, gear, a prepared fight with zones, a calendar with holidays, and two random tables. It names no game system, so it imports into any room.
+**[`campaigns/sample-vaults-under-vane`](campaigns/sample-vaults-under-vane)** — one of everything: three maps, a scene, two handouts, music and a playlist, three NPCs, a hireling with a portrait, a debt, gear, a prepared fight with zones, a calendar with holidays, two random tables, and a private Wiki map legend. It names no game system, so it imports into any room.
 
 **[`campaigns/sample-harbour-map-pack`](campaigns/sample-harbour-map-pack)** — three maps, a scene, and two index files. The smallest thing worth handing to somebody.
 

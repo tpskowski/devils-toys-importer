@@ -3,5 +3,8 @@
   "theme": "grim",
   "calendarEnabled": true,
   "musicEnabled": true,
-  "mapNotationEnabled": false
+  "mapNotationEnabled": false,
+  "wikiEnabled": true,
+  "dice3dEnabled": false,
+  "dice3dTheme": "room"
 }

@@ -29,16 +29,17 @@ Work in a directory under `campaigns/`, then run `node tools/check.mjs campaigns
 ├── hirelings/           one .json each, plus their portraits
 ├── assets/              one .json each, plus their portraits
 ├── obligations/         one .json per debt
-└── tables/              one .json per random-table set
+├── tables/              one .json per random-table set
+└── wiki/                .md pages, optional index.json; up to four folder levels
 ```
 
-Nothing else. **No nested folders** — `maps/level-1/keep.png` is refused. No other files beside the four at the root.
+Nothing else. **Only `wiki/` may have nested folders**, up to four folder levels beneath it. `maps/level-1/keep.png` is still refused. No other files beside the four at the root.
 
 That includes your own working files. The document you are adapting, a listing of the art you pulled out of it, notes to yourself — none of them have a folder, and each one is a refusal that names it. Keep them outside the campaign directory, or put the ones a GM would actually want into `references/` as Markdown. Everything inside the directory is either part of the bundle or a reason it will not import.
 
 ## Unknown fields are refused
 
-Every JSON file below except `manifest.json` and `tables/*.json` is read **strictly**: a key that is not in its schema fails the import and names the file. Do not add `description`, `notes`, `id`, `tags`, or anything else you think would be helpful. If a piece of information has nowhere to go in these schemas, put it in `campaign.md` or in a field that is already prose (`notes`, `detail`).
+Every JSON file below except `manifest.json`, `calendar.json`, and `tables/*.json` is read **strictly**: a key that is not in its schema fails the import and names the file. Do not add `description`, `notes`, `id`, `tags`, or anything else you think would be helpful. If a piece of information has nowhere to go in these schemas, put it in `campaign.md` or in a field that is already prose (`notes`, `detail`).
 
 ## What you cannot know without asking
 
@@ -75,7 +76,7 @@ Unknown keys are ignored here rather than refused, but do not rely on it.
 ```json
 {
   "app": "devils-toys-campaign",
-  "bundleVersion": 1,
+  "bundleVersion": 2,
   "campaignId": "sample-vaults-under-vane",
   "name": "The Vaults Under Vane",
   "version": "1.0",
@@ -85,7 +86,7 @@ Unknown keys are ignored here rather than refused, but do not rely on it.
 }
 ```
 
-- `app` and `bundleVersion` are exactly these values.
+- `app` is exactly this value. Write `bundleVersion: 2` for current bundles, including Wiki content. Version 1 bundles remain readable; versions above 2 are refused.
 - `campaignId` matches `^[a-z0-9][a-z0-9-]{0,63}$`. **It is the campaign's identity forever**: a room remembers what an import left, keyed on this, so a corrected version of the same campaign must keep the same `campaignId` or it will land as a second campaign beside the first. The examples in this repository prefix theirs `sample-` so they stand apart from real work; name yours for the campaign, not for this kit.
 - `system` is a system id matching `^[a-z][a-z0-9-]{1,31}$`, or `"*"` for a campaign that needs none.
 - `version` is free text and is shown to the GM. Move it on when you revise a campaign.
@@ -106,11 +107,16 @@ Every key optional.
   "theme": "grim",
   "calendarEnabled": true,
   "musicEnabled": true,
-  "mapNotationEnabled": false
+  "mapNotationEnabled": false,
+  "wikiEnabled": true,
+  "dice3dEnabled": false,
+  "dice3dTheme": "room"
 }
 ```
 
 `theme` must be one of `heroic`, `digital`, `used`, `grim`, `shinji`, `production-type`. Anything else is dropped with a warning rather than refused.
+
+`wikiEnabled` enables the room notebook. `dice3dEnabled` enables 3D dice. `dice3dTheme` is `room` (follow the room theme) or one of the theme ids above; unknown values are ignored with a warning. All feature switches are JSON booleans, not strings.
 
 These are applied only if the GM ticks the box, or automatically when a room is **made** from the bundle.
 
@@ -133,7 +139,15 @@ Not strict, but every key below is required except `revision` and `segmentsPerDa
 }
 ```
 
-`month` and `segment` are **zero-based indexes** into `monthNames` and `segmentNames`; `day` starts at 1. Each event's `cadence` is one of `holiday`, `weekly`, `biweekly`, `monthly`, and `month` is omitted for events that are not annual.
+`month` is a zero-based index into `monthNames`; `day` starts at 1. `segment` counts from zero within `segmentsPerDay` (1–100), which defaults to the number of segment names, or 1 if none are named. Segment names may be empty. The app wraps the current month and segment and clamps the current day to the calendar.
+
+An event's `cadence` is `once`, `holiday`, `weekly`, `biweekly`, `monthly`, or `interval`. A weekly event's `day` is a weekday (1-based); otherwise it is a day of the month. Holidays use `month`; one-time events use `startYear` and `month`. Biweekly and interval events count in both directions from the date `startYear/month/day`; biweekly means two of this calendar's weeks, while interval uses `intervalDays`. Omitted year/month anchors default to year 1/month 0. Legacy biweekly events without `startYear` are anchored to year 1/month 0.
+
+Events may also carry `intervalDays` (1–400, defaults to daysPerWeek), `durationDays` (1–400, defaults to 1), and `hidden` (boolean, defaults to false). For example:
+
+```json
+{ "id": "patrol", "name": "The patrol returns", "cadence": "interval", "day": 4, "month": 0, "startYear": 812, "intervalDays": 3, "durationDays": 1, "hidden": true }
+```
 
 ### Media folders: `maps/`, `scenes/`, `references/`, `audio/`
 
@@ -152,7 +166,7 @@ To do better, add `index.json` — **strict**, and its order is the display orde
 
 `artist`, `title`, and `album` are also allowed, and are only meaningful under `audio/`. A named file the folder does not hold is refused. Files the index does not mention are kept, after the ones it does.
 
-**A file must be what its extension says.** The importer reads the first bytes: a `.png` that is a JPEG is refused. Markdown must be UTF-8 with no NUL bytes, and belongs only in `references/`.
+**A file must be what its extension says.** The importer reads the first bytes: a `.png` that is a JPEG is refused. Markdown must be UTF-8 with no NUL bytes. Handouts belong in `references/`; notebook pages belong in `wiki/`.
 
 ### `playlists/*.json` — strict
 
@@ -210,6 +224,7 @@ An imported encounter is always prepared, never running.
 {
   "added": [
     {
+      "key": "green-blade",
       "listKey": "inventory",
       "name": "The Green Blade",
       "spec": "d8",
@@ -221,6 +236,8 @@ An imported encounter is always prepared, never running.
   "retired": ["toybox/torch"]
 }
 ```
+
+`key` is optional, unique within `added`, and matches `^[a-z0-9][a-z0-9-]{0,80}$`. Keep it stable: Wiki mentions address the item as `items/index.json#green-blade`. Current room exports include these keys.
 
 `added` are gear this room adds to its system's lists — `listKey` is the system's. `retired` names ids in the **system's own catalogue** to take out of this room's pickers; an id the system has never had is reported and skipped. Both default to `[]`. Other files in `items/` are ignored with a warning.
 
@@ -238,6 +255,37 @@ An imported encounter is always prepared, never running.
 { "name": "The Baron's loan", "owedTo": "The Baron", "amount": "500gp", "details": "Due at midwinter.", "sortOrder": 0 }
 ```
 
+### `wiki/` — notebook pages and map legends
+
+Write UTF-8 `.md` pages, with at most four nested folder levels beneath `wiki/` and at most 256 KiB per page. Folder and file names must be portable: no empty components, `.` or `..`, control characters, `\\ / : * ? " < > |` within a component, trailing dots/spaces, or Windows reserved names such as `CON.md`. Only the top-level `wiki/index.json` may be JSON.
+
+Pages need no index: their first Markdown heading supplies the title, falling back to their filename; they default to private with sort order 0. An optional **strict** index adds detail:
+
+```json
+{
+  "files": [
+    { "file": "places/the-keep.md", "title": "The Keep — GM notes", "sortOrder": 0, "visible": false, "map": "maps/the-keep.png" }
+  ],
+  "folders": [
+    { "path": "places", "sortOrder": 0 }
+  ]
+}
+```
+
+Both arrays are optional. File and folder paths here are relative to `wiki/`. Entries cannot repeat a file or folder; listed files must exist. Folder entries can preserve empty folders. `sortOrder` is an integer from -1,000,000 to 1,000,000. `title` is optional, non-empty, and at most 160 characters. `map` binds a page as a legend to a file in `maps/` only (not `scenes/`); a map may have only one legend. Sharing a map does not share its private legend. Imported pages and folders belong to the importing GM.
+
+Portable mentions inside Wiki Markdown use bundle paths, including extensions:
+
+```markdown
+:npc[Lady Vane]{path=npcs/lady-vane.json}
+:follower[Brann]{path=hirelings/brann.json}
+:asset[The Keep]{path=maps/the-keep.png}
+:page[The Keep notes]{path=wiki/places/the-keep.md}
+:item[The Green Blade]{path=items/index.json#green-blade}
+```
+
+The `asset` mention names Library media, not a group asset in `assets/`. A system catalogue item may retain its system id, for example `:item[Torch]{id=toybox/torch}`, only when the destination system actually declares it. Characters and database ids do not travel. Unresolvable portable mentions become plain labels with an import report; unlike an encounter's missing map, they do not refuse the bundle. The checker validates Wiki paths, indexes, and map bindings; the app parses and resolves inline mentions against what actually imports.
+
 ### `tables/*.json`
 
 Random tables, in the shape The Devil's Tables writes them. Not strict, but the tables inside are validated hard.
@@ -250,7 +298,7 @@ Random tables, in the shape The Devil's Tables writes them. Not strict, but the 
     {
       "name": "Rumours",
       "dice": "d6",
-      "columns": ["Roll", "Rumour"],
+      "columns": ["Rumour"],
       "rows": [
         { "label": "1-3", "min": 1, "max": 3, "cells": ["The vaults move at night."] },
         { "label": "4-6", "min": 4, "max": 6, "cells": ["They do not, and that is worse."] }
@@ -260,9 +308,10 @@ Random tables, in the shape The Devil's Tables writes them. Not strict, but the 
 }
 ```
 
-- `dice` matches `^\d*d(100|66|44|30|20|12|10|8|6|5|4)$` — `d6`, `2d6`, `d5`, `d66`, `d100`. `d44` and `d66` are read as digit pairs, so a d66 table covers 11–66 rather than 1–66.
-- **A die that is not on that list is refused, and the whole set with it.** A source written for `d3`, `d7`, or `d16` imports fine once it is remapped onto a die that is: a three-row `d3` table becomes a `d6` whose rows are `1-2`, `3-4`, `5-6`, which rolls exactly the same odds. Never squeeze rows onto a die that does not divide evenly — a `d3` on a `d10` gives the first row a bigger share than the others, and the table stops meaning what its author wrote.
-- Rows must cover ascending, non-overlapping ranges. `cells` has one entry per column after the roll column.
+- Supported dice: `d3`, `d4`, `d5`, `d6`, `d7`, `d8`, `d10`, `d12`, `d14`, `d16`, `d20`, `d24`, `d30`, `d44`, `d66`, and `d100`, with optional counts such as `2d6`. Case and whitespace are normalized by the app. `d44` and `d66` are digit pairs: a d66 table uses digits 1–6 in each position, from 11 to 66.
+- Unsupported dice are refused. Remap only when a supported die divides evenly among the source outcomes; never change their odds. `d3`, `d7`, and `d16` no longer need remapping.
+- Rows must have ascending, non-overlapping ranges, with `label` matching `min` and `max`. Open-ended labels such as `2-` and `20+` use -1000 and 1000 as their respective bounds.
+- `columns` contains **content headings only**. The app supplies the roll column. Each row's `cells` should have exactly one entry per content column; mismatches are padded or truncated by the app and warned about by the checker.
 - **Do not write `tags`.** A tag the destination server has never heard of refuses the whole set. Leave them out and let the GM tag it.
 - Imported sets land in the **server-wide** table catalogue, named for the campaign. Say so in `campaign.md` if you are shipping many.
 
@@ -271,6 +320,7 @@ Random tables, in the shape The Devil's Tables writes them. Not strict, but the 
 | Limit                        | Default                                      |
 | ---------------------------- | -------------------------------------------- |
 | One image                    | 60 MB                                        |
+| One Wiki page                | 256 KiB                                      |
 | One MP3                      | 50 MB                                        |
 | Files in one campaign        | 5,000                                        |
 | The whole campaign, expanded | 2 GB, and the server's own storage allowance |
@@ -286,7 +336,7 @@ node tools/check.mjs campaigns/<name> [--system ../devils-toys-<id>]
 node tools/build.mjs campaigns/<name> [--system ../devils-toys-<id>]
 ```
 
-The checker is a courtesy, not the authority — the application decides. But if the checker complains, the import will too.
+The checker is a courtesy, not the authority — the application decides. Errors stop a build; notes flag normalization, potential content loss, and destination-dependent behavior. With `--system`, errors also include content that the destination would drop or skip.
 
 ## Writing well, not just validly
 

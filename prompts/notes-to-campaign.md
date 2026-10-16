@@ -26,16 +26,17 @@ I am giving you my own campaign notes. They are not organised. Turn them into a 
 | A person with a motive | `npcs/*.json`, motive in `notes` |
 | A person the party hired | `hirelings/*.json`, and an NPC too if I play them |
 | A place with a map | `maps/`, named properly in `index.json` |
-| A place with no map | Nowhere — mention it in `campaign.md` |
+| A place with no map | `wiki/places/<slug>.md` |
 | A letter, a notice, an inscription | `references/*.md`, written as the thing itself |
 | A fight I have planned | `encounters/*.json` |
 | A debt, a favour owed, a bargain | `obligations/*.json` |
 | Gear I made up | `items/index.json` |
 | A d6 list of anything | `tables/*.json` |
 | The date, the seasons, a festival | `calendar.json` |
-| Everything else | `campaign.md`, or left out |
+| Session logs, plans, and player discoveries | `wiki/`, private unless explicitly intended for players |
+| Everything else | `campaign.md`, a Wiki page, or left out |
 
-That last row matters. Plenty of what is in a GM's notes has nowhere to live in this format — session logs, plans for what happens next, things the players did. **Leave them out and tell me what you left out.** They belong in your notes, not in a bundle.
+Use bundle version 2. Preserve useful notebook material in `wiki/`, with at most four folder levels. Use `wiki/index.json` for titles, order, sharing, and map legends; pages default to private. Use portable path mentions when linking bundled NPCs, pages, media, hirelings, or keyed room items. Leave out irrelevant or uncertain material and tell me what you left out.
 
 ## Finally
 

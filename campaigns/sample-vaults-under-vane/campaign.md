@@ -14,3 +14,7 @@ no lists, and its one fight names no sides — so it imports into any room, what
 it is running, and you fill those in at your table.
 
 The art is placeholder: flat colours the right shape. Replace it.
+
+Open **The Keep — GM notes** in the Wiki for the private map legend. The two
+random tables arrive together as a set in the server-wide table catalogue,
+where every room can read them.

@@ -6,7 +6,6 @@
       "name": "What They Say About the Keep",
       "dice": "d6",
       "columns": [
-        "Roll",
         "Rumour",
         "True?"
       ],
@@ -71,7 +70,6 @@
       "name": "What Is In the Rubble",
       "dice": "d6",
       "columns": [
-        "Roll",
         "Found"
       ],
       "rows": [
