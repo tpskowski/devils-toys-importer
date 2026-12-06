@@ -108,6 +108,7 @@ export const SCHEMAS = {
     },
     ["listKey", "name"]
   ),
+  character: shape({ name: name(80), sheet: (value) => object(value) && JSON.stringify(value).length <= 250_000 }, ["name"]),
   hireling: shape(sheet),
   asset: shape({ ...sheet, kind: name(40) }),
   obligation: shape({
