@@ -82,6 +82,39 @@ function fixture() {
   return { root, campaign, system };
 }
 
+test("checks pregenerated PC sheets and rejects ownership fields", (context) => {
+  const { campaign } = campaignFixture(context);
+  const file = "characters/vale.json";
+  writeJson(campaign, file, { name: "Vale", sheet: { equipment: ["Rope"] } });
+  assert.deepEqual(check(campaign).problems, []);
+  for (const invalid of [{ name: " " }, { name: "Vale", sheet: [] }, { name: "Vale", owner: 1 }]) {
+    writeJson(campaign, file, invalid);
+    assert.ok(check(campaign).problems.some((problem) => problem.includes(file)));
+  }
+});
+
+test("validates declared PC fields with the selected system and retains builder data", (context) => {
+  const { campaign, system } = campaignFixture(context);
+  const definition = JSON.parse(fs.readFileSync(path.join(system, "system.json"), "utf8"));
+  definition.characterSheet.sections = [{ fields: [
+    { key: "hpCurrent", kind: "number" }, { key: "notes", kind: "textarea" },
+    { key: "trained", kind: "checkbox" }, { key: "talents", kind: "entries" },
+    { key: "side", kind: "text", options: [{ value: "north" }] }
+  ] }];
+  writeJson(system, "system.json", definition);
+  const file = "characters/vale.json";
+  function problems(sheet) {
+    writeJson(campaign, file, { name: "Vale", sheet });
+    return check(campaign, { systemRoot: system }).problems;
+  }
+  assert.deepEqual(problems({ hpCurrent: 3, notes: "Rope", trained: false, talents: ["Lore"],
+    side: "north", equipment: [null, "Knife"], builderState: { level: 1 } }), []);
+  for (const [key, value] of Object.entries({ hpCurrent: {}, notes: [], trained: 1,
+    talents: [{}], side: "missing", equipment: "Knife" })) {
+    assert.ok(problems({ [key]: value }).some((line) => line.includes(file) && line.includes(`sheet.${key}`)));
+  }
+});
+
 test("checks campaign vocabulary against a system repository", (context) => {
   const held = fixture();
   context.after(() => fs.rmSync(held.root, { recursive: true, force: true }));

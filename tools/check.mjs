@@ -22,6 +22,7 @@ const FOLDERS = {
   references: [".png", ".jpg", ".jpeg", ".webp", ".md"],
   audio: [".mp3"],
   playlists: [".json"],
+  characters: [".json"],
   npcs: [".json"],
   encounters: [".json"],
   items: [".json"],
@@ -129,6 +130,7 @@ function readSystemContext(systemRoot) {
     id: definition.id,
     name: definition.name ?? definition.id,
     statblockFields,
+    characterFields: characterFields(definition),
     listKeys,
     sideIds,
     assetKinds,
@@ -136,6 +138,56 @@ function readSystemContext(systemRoot) {
     hasHirelings: Boolean(definition.groupPage?.hirelings),
     allowIndividualInitiative: Boolean(definition.initiative?.allowIndividualVariant)
   };
+}
+
+function characterValueIssue(kind, value) {
+  const record = (entry) =>
+    entry !== null && typeof entry === "object" && !Array.isArray(entry);
+  switch (kind) {
+    case "number":
+      return value === "" || Number.isFinite(value) ? undefined : "must be a number or an empty string";
+    case "text":
+    case "textarea":
+      return typeof value === "string" ? undefined : "must be text";
+    case "checkbox":
+      return typeof value === "boolean" ? undefined : "must be a boolean";
+    case "list":
+      return Array.isArray(value) && value.every((slot) => slot === null || typeof slot === "string")
+        ? undefined : "must be an array of text slots";
+    case "entries":
+      // Older sheets store one text block, or a list of strings.
+      return typeof value === "string" || (Array.isArray(value) && value.every((entry) =>
+        typeof entry === "string" || (record(entry) &&
+          (typeof entry.title === "string" || typeof entry.text === "string") &&
+          [entry.title, entry.text, entry.catalogueId].every((part) => part === undefined || typeof part === "string"))))
+        ? undefined : "must contain text or character entries";
+    case "vices":
+      return Array.isArray(value) && value.every((vice) => record(vice) && typeof vice.name === "string" &&
+        [vice.triggers, vice.satisfying].every((part) => part === undefined || typeof part === "string"))
+        ? undefined : "must be an array of named vices";
+  }
+}
+
+// A standalone bundle can target several room profiles. Accept any declared
+// representation here; the server validates the effective sheet on import.
+function characterFields(definition) {
+  const composition = definition.composition;
+  const sheets = [definition.characterSheet, ...(composition?.bases ?? []).map((base) => base.characterSheet),
+    ...(composition?.modules ?? []).map((module) => module.characterSheet),
+    ...(composition?.mechanicVariants ?? []).map((variant) => variant.characterSheet)];
+  const fields = new Map();
+  for (const sheet of sheets.filter(Boolean)) {
+    const declared = [
+      ...(sheet.sections ?? []).flatMap((section) => section.fields),
+      ...(sheet.fields ?? []).map(({ field }) => field),
+      ...(sheet.lists ?? []).map(({ key }) => ({ key, kind: "list" }))
+    ];
+    for (const field of declared) {
+      if (!fields.has(field.key)) fields.set(field.key, []);
+      fields.get(field.key).push(field);
+    }
+  }
+  return fields;
 }
 
 export function check(root, { systemRoot } = {}) {
@@ -416,6 +468,7 @@ export function check(root, { systemRoot } = {}) {
   }
 
   for (const [folder, schema] of [
+    ["characters", SCHEMAS.character],
     ["hirelings", SCHEMAS.hireling],
     ["assets", SCHEMAS.asset]
   ]) {
@@ -426,6 +479,16 @@ export function check(root, { systemRoot } = {}) {
       const value = readJson(root, relative);
       if (!value) continue;
       if (!checkShape(relative, value, schema)) continue;
+      if (system && folder === "characters") {
+        for (const [key, stored] of Object.entries(value.sheet ?? {})) {
+          const fields = system.characterFields.get(key);
+          if (!fields) continue;
+          const issues = fields.map((field) => characterValueIssue(field.kind, stored) ??
+            (field.options && stored !== "" && !field.options.some((option) => option.value === stored)
+              ? "must be one of the system's declared options" : undefined));
+          if (issues.every(Boolean)) fail(relative, `sheet.${key} ${[...new Set(issues)].join(" or ")}.`);
+        }
+      }
       if (system && folder === "hirelings" && !system.hasHirelings)
         fail(relative, `${system.name} has no hireling sheet, so the importer will skip this hireling.`);
       if (system && folder === "assets") {
