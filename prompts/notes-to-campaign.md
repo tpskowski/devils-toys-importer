@@ -2,11 +2,11 @@
 
 Use this when the source is your own material — a folder of notes, a wiki, a document you have been keeping between sessions. This is the messier case, and it is the one where a model is most useful: your notes know things they do not say in any order.
 
-Give the model `AGENTS.md` in full, then this, then the notes.
+Give the model access to `AGENTS.md` and `MANUAL.md`, then this, then the notes.
 
 ---
 
-You are preparing a campaign bundle for The Devil's Toys. `AGENTS.md` is the format; follow it exactly. Unknown JSON keys are refused, so nothing goes in a file that its schema does not name.
+You are preparing a campaign bundle for The Devil's Toys. `MANUAL.md` defines the format; follow it exactly. Unknown JSON keys are refused, so nothing goes in a file that its schema does not name.
 
 I am giving you my own campaign notes. They are not organised. Turn them into a campaign in `campaigns/<slug>/`.
 

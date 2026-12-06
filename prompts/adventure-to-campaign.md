@@ -2,11 +2,11 @@
 
 Use this when you have a written adventure — a module, an SRD dungeon, something you have run before — and want it prepared as a campaign bundle.
 
-Give the model `AGENTS.md` in full, then this, then the adventure.
+Give the model access to `AGENTS.md` and `MANUAL.md`, then this, then the adventure.
 
 ---
 
-You are preparing a campaign bundle for The Devil's Toys. `AGENTS.md` is the format; follow it exactly, and remember that unknown JSON keys are refused rather than ignored.
+You are preparing a campaign bundle for The Devil's Toys. `MANUAL.md` defines the format; follow it exactly, and remember that unknown JSON keys are refused rather than ignored.
 
 I am giving you an adventure. Turn it into a campaign in `campaigns/<slug>/`.
 
