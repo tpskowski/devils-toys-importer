@@ -93,6 +93,12 @@ test("checks pregenerated PC sheets and rejects ownership fields", (context) => 
   }
 });
 
+test("rejects the reserved character index filename even for a valid PC", (context) => {
+  const { campaign } = campaignFixture(context);
+  writeJson(campaign, "characters/index.json", { name: "Vale", sheet: {} });
+  assert.match(check(campaign).problems.join(), /characters\/index\.json.*reserved.*rename/i);
+});
+
 test("validates declared PC fields with the selected system and retains builder data", (context) => {
   const { campaign, system } = campaignFixture(context);
   const definition = JSON.parse(fs.readFileSync(path.join(system, "system.json"), "utf8"));
@@ -391,8 +397,8 @@ test("build refuses invalid references and packages nested Wiki files", (context
   assert.equal(build().status, 1);
 });
 
-test("both worked examples remain valid with correctly sized table cells", () => {
-  for (const sample of ["sample-vaults-under-vane", "sample-harbour-map-pack"]) {
+test("worked examples remain valid with correctly sized table cells", () => {
+  for (const sample of ["sample-vaults-under-vane", "sample-harbour-map-pack", "sample-dcc-inventory"]) {
     const result = check(path.resolve("campaigns", sample));
     assert.deepEqual(result.problems, []);
     assert.deepEqual(result.notes, []);

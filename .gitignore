@@ -1,9 +1,10 @@
 node_modules/
 dist/
 
-# The two worked examples belong to the repository. A campaign you write beside
+# The worked examples belong to the repository. A campaign you write beside
 # them is yours, and is not something a clone of this kit should carry.
 /campaigns/*
+!/campaigns/sample-dcc-inventory/
 !/campaigns/sample-harbour-map-pack/
 !/campaigns/sample-vaults-under-vane/
 

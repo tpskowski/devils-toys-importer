@@ -1,0 +1,9 @@
+{
+  "app": "devils-toys-campaign",
+  "bundleVersion": 2,
+  "campaignId": "sample-dcc-inventory",
+  "name": "The Winter Courier",
+  "system": "dcc",
+  "version": "1.0",
+  "licenses": ["CC0 1.0"]
+}
