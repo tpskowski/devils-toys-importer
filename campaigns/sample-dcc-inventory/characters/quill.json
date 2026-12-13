@@ -1,0 +1,25 @@
+{
+  "name": "Quill",
+  "sheet": {
+    "class": "thief",
+    "level": 2,
+    "alignment": "lawful",
+    "occupation": "Elven barrister",
+    "hpCurrent": 7,
+    "hpMax": 9,
+    "agilityModifier": 2,
+    "actionDice": "1d20",
+    "missileAttack": 3,
+    "luck": 12,
+    "luckDie": "d4",
+    "sneakSilently": 3,
+    "pickLock": 5,
+    "trainedWeapon": "Quill (as dart)",
+    "weapons": "Quill (as dart, 1d4)\nRazor (as dagger, 1d4/1d10)",
+    "armor": "Leather armor",
+    "armorClass": 14,
+    "speed": "30 ft",
+    "equipment": "Backpack, Candle\nWax seal × 3\nAn old letter, signed by the judge",
+    "treasure": "25 gp"
+  }
+}

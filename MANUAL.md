@@ -5,7 +5,7 @@ A campaign bundle brings prepared maps, handouts, NPCs, pregenerated player char
 ## Build and import your first bundle
 
 1. Download or clone this repository and open a terminal in its root. The tools run directly with Node.js 22.5 or newer.
-2. Create `campaigns/my-campaign/maps/` and put a map image in it. That alone makes a complete campaign. For worked examples, open the [small map pack](campaigns/sample-harbour-map-pack) or the [full adventure](campaigns/sample-vaults-under-vane).
+2. Create `campaigns/my-campaign/maps/` and put a map image in it. That alone makes a complete campaign. For worked examples, open the [small map pack](campaigns/sample-harbour-map-pack), [full adventure](campaigns/sample-vaults-under-vane) or [DCC characters](campaigns/sample-dcc-inventory).
 3. Run the two commands below. Fix any errors the checker names and review its notes before building.
 
 ```sh
@@ -195,7 +195,7 @@ Every track is a path into `audio/`, and one that is not there is refused rather
 
 ### `characters/*.json`
 
-Each file creates an unassigned PC in the destination room. Players can claim it from the character pool. For example, a Toybox PC in `characters/vale.json` can start with:
+Each file creates an unassigned PC in the destination room. Players can claim it from the character pool. The checker rejects the reserved path `characters/index.json` because the importer skips it. A Toybox PC in `characters/vale.json` can start with the following fields.
 
 ```json
 { "name": "Vale", "sheet": {} }
@@ -203,9 +203,54 @@ Each file creates an unassigned PC in the destination room. Players can claim it
 
 Supply a name of 1–80 characters. The optional `sheet` object uses the destination system’s character sheet keys and values, including list keys for equipment. Omitted fields receive the same defaults as a manually created PC. Use the matching system ID when supplying system-specific values. The room sets ownership and rule context.
 
-With `--system`, the checker validates values for declared sheet fields. For DCC, use a number for `hpCurrent` and text for `equipment` (separate items with newlines). Extra builder fields are preserved. The app checks the destination room’s effective sheet when importing a new PC.
+With `--system`, the checker validates values for declared sheet fields. Extra builder fields are preserved. The app checks the destination room’s effective sheet when importing a new PC.
 
 Keep each PC’s bundle path stable. Re-importing the same campaign preserves an existing PC at that path, including a claimed or edited sheet. Different paths can create PCs with the same name.
+
+#### DCC inventory
+
+Use `"system": "dcc"` in the manifest. Both commands check `sheet.dccInventory` for DCC even without a system checkout. Pass the actual DCC repository to check declared fields too. Use a current TDT server with campaign inventory initialization and an inventory-enabled DCC package (tested with 0.5.2–0.5.4).
+
+```sh
+node tools/check.mjs campaigns/sample-dcc-inventory --system <dcc-repository>
+node tools/build.mjs campaigns/sample-dcc-inventory --system <dcc-repository>
+```
+
+See [Bracken](campaigns/sample-dcc-inventory/characters/bracken.json) for a warrior with custom attacks, barding, a shield and a stack of bells. [Quill](campaigns/sample-dcc-inventory/characters/quill.json) shows a thief with text possessions and occupation weapons.
+
+**Structured rows.** Put one object per item or stack in `sheet.dccInventory`. Each needs a unique string `id` (1–100 characters within that PC), a nonblank single-line `name` (up to 300 characters), a positive safe integer `quantity`, string `notes` (use `""` for none) and a `kind`. Optional `source` holds a catalogue ID such as `"dcc/shield"`. Supply all the properties below even when using a catalogue ID.
+
+| Kind | Additional required properties |
+| --- | --- |
+| `item` | None. Use this for ordinary or custom equipment. |
+| `legacy` | None. Set `name` to `weapons`, `armor` or `equipment` so the sheet displays the original description in `notes`. |
+| `weapon` | `damage`, `backstab` (empty string if none), integer `attack` and `extraDamage`, `training` (`auto`, `trained`, `untrained`), `mode` (`melee`, `missile`), boolean `twoHanded` and `closeStrength`. |
+| `armor` | Integer `ac`, `speed` and `penalty`, a die string `fumble`, boolean `shield` and `equipped`. Use negative numbers for reductions. |
+
+Weapon and armor modifiers range from −100 to 100. Damage and backstab accept a string of one to three digits or a die expression such as `"d7"`, `"1d8+2"` or `"2d6"`. Use 1–20 dice, optionally followed by a signed one- or two-digit modifier. Supported sides are 3, 4, 5, 6, 7, 8, 10, 12, 14, 16, 20, 24, 30, 44, 66 and 100. Fumble requires a die expression.
+
+With DCC 0.5.4 and a TDT build supporting `twoWeaponFighting`, a weapon can also have a boolean `lightweight` override for off-hand use. Omit it to use the system’s classification.
+
+**Armor totals.** Equip at most one body armor row and one shield. The shield contributes to AC, speed and check penalties. Body armor sets the fumble die when both are worn. Carrying a two-handed weapon is allowed, but the character must remove the shield to attack with it or fight with two weapons.
+
+For a new sheet, omit `armorClass`, `speed`, `fumbleDie` and `dccArmorPenalty` when TDT should derive them from worn gear. TDT adds armor to unadjusted base AC and speed and treats other supplied values as final totals. For manual adjustments, supply the **final** AC and speed including gear. Keep matching `dccArmorPenalty` and `fumbleDie` on an exported sheet, especially if an adjusted total happens to equal its unarmored base. Bracken imports at AC 17, 25 ft, 1d16 and −7. Removing both pieces restores AC 10, 30 ft, 1d4 and 0. The builder leaves those calculations to TDT.
+
+The checker includes generated labels, the legacy backup and armor fields in the 250,000-character sheet limit. It reserves space for AC and speed when TDT still needs to calculate them. This can flag a sheet close to the limit even if the final totals would fit.
+
+**Legacy sheets.** Omit `dccInventory` to keep using newline-separated text in `weapons`, `armor` and `equipment`. An empty array means an empty inventory. Use a number for `hpCurrent`. TDT converts old possessions when inventory changes, keeps the originals in `dccLegacyPossessions`, and keeps unclear descriptions as legacy notes. When a backup already exists, the builder matches each structured label to one text line and saves unmatched lines in an editable legacy note in the ZIP. For example, two `Rope` lines and one structured `Rope` leave one `Rope` line in the note. Source files stay unchanged.
+
+Keep occupation aliases intact, including the underlying weapon and damage, as in `Quill (as dart, 1d4)`. TDT uses the dart's missile and close-range properties. For structured aliases use `name: "Quill (as dart)"`, `source: "dcc/dart"`, `mode: "missile"` and `closeStrength: true` alongside the other required properties.
+
+These legacy weapon lines include the character's melee bonus.
+
+```text
+Antlers • deed die +1 attack • 1d8 + deed die damage
+Hooves • deed die +1 attack • 1d6 + deed die damage
+```
+
+For a warrior with `meleeAttack: 1` and `deedDie: "d4"`, use trained melee rows with damage `"1d8"` and `"1d6"`, and zero `attack` and `extraDamage`. TDT adds the character bonuses and deed roll. Keep thief skills such as `sneakSilently` on the sheet. TDT applies the worn penalty to affected checks.
+
+Run `npm test` for local checks. With a built TDT checkout and its dependencies installed, run `node tools/test-dcc-import.mjs <tdt-repository> <dcc-repository>` to build a temporary copy of the example, import it, claim and edit PCs, roll attacks and a thief check, change armor and re-import. The test uses TDT's temporary server and database and removes them at the end.
 
 ### `npcs/*.json` — strict
 

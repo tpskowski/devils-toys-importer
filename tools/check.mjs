@@ -1,7 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { SCHEMAS, shapeProblems, safeWikiPath, rowRange } from "./campaign-schema.mjs";
+import { DIE_SIDES, SCHEMAS, shapeProblems, safeWikiPath, rowRange, validCharacterSheet } from "./campaign-schema.mjs";
+import { inventoryProblems, preservePossessions } from "./dcc-inventory.mjs";
 
 /**
  * What the importer would refuse, said before anybody uploads anything.
@@ -35,8 +36,7 @@ const FOLDERS = {
 
 const ROOT_FILES = ["manifest.json", "campaign.md", "room.json", "calendar.json"];
 const THEMES = ["heroic", "digital", "used", "grim", "shinji", "production-type"];
-/** The dice the roller has, in step with SUPPORTED_DIE_SIDES in the application. */
-const DICE = /^\d*d(100|66|44|30|24|20|16|14|12|10|8|7|6|5|4|3)$/;
+const DICE = new RegExp(`^\\d*d(${DIE_SIDES})$`);
 
 const problems = [];
 const notes = [];
@@ -131,6 +131,7 @@ function readSystemContext(systemRoot) {
     name: definition.name ?? definition.id,
     statblockFields,
     characterFields: characterFields(definition),
+    dccInventory: Boolean(definition.dccAdvancement?.inventory),
     listKeys,
     sideIds,
     assetKinds,
@@ -190,7 +191,21 @@ function characterFields(definition) {
   return fields;
 }
 
-export function check(root, { systemRoot } = {}) {
+function checkInventory(where, character, relative, preparedFiles) {
+  const issues = inventoryProblems(character.sheet.dccInventory);
+  for (const problem of issues) fail(where, problem);
+  if (issues.length) return;
+
+  const { prepared, extra, projected } = preservePossessions(character.sheet);
+  if (!validCharacterSheet(prepared) || !validCharacterSheet(projected))
+    return fail(where, "sheet.dccInventory leaves insufficient room for generated fields within the 250,000-character sheet limit.");
+  if (!extra.length) return;
+  for (const row of extra)
+    note(where, `Saving sheet.${row.name} as a legacy note in the ZIP because a backup already exists.`);
+  preparedFiles?.set(relative, Buffer.from(JSON.stringify({ ...character, sheet: prepared }, null, 2) + "\n"));
+}
+
+export function check(root, { systemRoot, preparedFiles } = {}) {
   problems.length = 0;
   notes.length = 0;
 
@@ -238,6 +253,8 @@ export function check(root, { systemRoot } = {}) {
         continue;
       }
       const extension = path.extname(entry.name).toLowerCase();
+      if (folder === "characters" && entry.name === "index.json")
+        fail("characters/index.json", "is reserved and will be ignored. Rename the character file, e.g. characters/vale.json.");
       if (entry.name !== "index.json" && !extensions.includes(extension))
         fail(`${folder}/${entry.name}`, `is not one of ${extensions.join(" ")}, which is what "${folder}" holds.`);
     }
@@ -467,6 +484,10 @@ export function check(root, { systemRoot } = {}) {
         fail("items/index.json", `retires "${id}", which is not in ${system.name}'s item catalogue.`);
   }
 
+  // Even without a system checkout, a dccInventory key identifies structured
+  // gear unless the campaign explicitly targets a different system.
+  const targetSystem = system?.id ?? manifest?.system;
+  const checkDcc = system?.dccInventory || !targetSystem || targetSystem === "*" || targetSystem === "dcc";
   for (const [folder, schema] of [
     ["characters", SCHEMAS.character],
     ["hirelings", SCHEMAS.hireling],
@@ -479,9 +500,15 @@ export function check(root, { systemRoot } = {}) {
       const value = readJson(root, relative);
       if (!value) continue;
       if (!checkShape(relative, value, schema)) continue;
-      if (system && folder === "characters") {
+      if (folder === "characters") {
+        if (checkDcc && value.sheet?.dccInventory !== undefined) {
+          const where = `${manifest?.campaignId ?? path.basename(root)} / ${relative} (${value.name})`;
+          checkInventory(where, value, relative, preparedFiles);
+          if (system && !system.dccInventory)
+            note(where, "This system lacks dccAdvancement.inventory. Use an inventory-enabled DCC package.");
+        }
         for (const [key, stored] of Object.entries(value.sheet ?? {})) {
-          const fields = system.characterFields.get(key);
+          const fields = system?.characterFields.get(key);
           if (!fields) continue;
           const issues = fields.map((field) => characterValueIssue(field.kind, stored) ??
             (field.options && stored !== "" && !field.options.some((option) => option.value === stored)
