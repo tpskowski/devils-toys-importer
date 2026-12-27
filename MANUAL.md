@@ -1,6 +1,6 @@
 # Campaign bundle manual
 
-A campaign bundle brings prepared maps, handouts, NPCs, encounters, and other material into a room in The Devil's Toys. Player accounts, characters, chat, and play history stay in the room.
+A campaign bundle brings prepared maps, handouts, NPCs, pregenerated player characters, encounters, and other material into a room in The Devil's Toys. Room exports omit player characters, accounts, chat, and play history.
 
 ## Build and import your first bundle
 
@@ -39,6 +39,7 @@ The builder prints the ZIP path. By default it writes to `dist/`, using the mani
 ├── references/          .png .jpg .jpeg .webp .md   (+ optional index.json)
 ├── audio/               .mp3 only               (+ optional index.json)
 ├── playlists/           one .json per playlist
+├── characters/          one .json per pregenerated player character
 ├── npcs/                one .json per NPC
 ├── encounters/          one .json per prepared fight
 ├── items/               index.json only
@@ -192,6 +193,20 @@ To do better, add `index.json` — **strict**, and its order is the display orde
 
 Every track is a path into `audio/`, and one that is not there is refused rather than dropped.
 
+### `characters/*.json`
+
+Each file creates an unassigned PC in the destination room. Players can claim it from the character pool. For example, a Toybox PC in `characters/vale.json` can start with:
+
+```json
+{ "name": "Vale", "sheet": {} }
+```
+
+Supply a name of 1–80 characters. The optional `sheet` object uses the destination system’s character sheet keys and values, including list keys for equipment. Omitted fields receive the same defaults as a manually created PC. Use the matching system ID when supplying system-specific values. The room sets ownership and rule context.
+
+With `--system`, the checker validates values for declared sheet fields. For DCC, use a number for `hpCurrent` and text for `equipment` (separate items with newlines). Extra builder fields are preserved. The app checks the destination room’s effective sheet when importing a new PC.
+
+Keep each PC’s bundle path stable. Re-importing the same campaign preserves an existing PC at that path, including a claimed or edited sheet. Different paths can create PCs with the same name.
+
 ### `npcs/*.json` — strict
 
 ```json
@@ -230,7 +245,7 @@ The **file name is the NPC's identity** for the rest of the bundle: encounters p
 - Each combatant has **exactly one** of `npc` or `hireling`. Neither, or both, is refused.
 - `name` overrides what the NPC is called in this fight; omit it to use the NPC's own name.
 - `sides` and `side` are system vocabulary — omit them and each combatant lands on `enemies` (an NPC) or `party` (a hireling).
-- **Characters never travel.** A campaign carries no people, so there is no way to put a player character in a prepared fight.
+- Add PCs to the encounter in the room after import. Bundle combatants reference NPCs and hirelings.
 
 An imported encounter is always prepared, never running.
 
@@ -300,7 +315,7 @@ Portable mentions inside Wiki Markdown use bundle paths, including extensions:
 :item[The Green Blade]{path=items/index.json#green-blade}
 ```
 
-The `asset` mention names Library media, not a group asset in `assets/`. A system catalogue item may retain its system id, for example `:item[Torch]{id=toybox/torch}`, only when the destination system actually declares it. Characters and database ids do not travel. Unresolvable portable mentions become plain labels with an import report; unlike an encounter's missing map, they do not refuse the bundle. The checker validates Wiki paths, indexes, and map bindings; the app parses and resolves inline mentions against what actually imports.
+The `asset` mention names Library media, not a group asset in `assets/`. A system catalogue item may retain its system id, for example `:item[Torch]{id=toybox/torch}`, only when the destination system actually declares it. Wiki mentions of PCs export as plain labels. Unresolvable portable mentions become plain labels with an import report; unlike an encounter's missing map, they do not refuse the bundle. The checker validates Wiki paths, indexes, and map bindings; the app parses and resolves inline mentions against what actually imports.
 
 ### `tables/*.json`
 
