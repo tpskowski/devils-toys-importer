@@ -82,6 +82,40 @@ function fixture() {
   return { root, campaign, system };
 }
 
+test("checks pregenerated PC sheets and rejects ownership fields", (context) => {
+  const { campaign } = campaignFixture(context);
+  const file = "characters/vale.json";
+  writeJson(campaign, file, { name: "Vale", sheet: { equipment: ["Rope"] } });
+  assert.deepEqual(check(campaign).problems, []);
+  for (const invalid of [{ name: " " }, { name: "Vale", sheet: [] }, { name: "Vale", owner: 1 }]) {
+    writeJson(campaign, file, invalid);
+    assert.ok(check(campaign).problems.some((problem) => problem.includes(file)));
+  }
+});
+
+test("validates declared PC fields with the selected system and retains builder data", (context) => {
+  const { campaign, system } = campaignFixture(context);
+  const definition = JSON.parse(fs.readFileSync(path.join(system, "system.json"), "utf8"));
+  definition.characterSheet.sections = [{ fields: [
+    { key: "hpCurrent", kind: "number" }, { key: "notes", kind: "textarea" },
+    { key: "trained", kind: "checkbox" }, { key: "talents", kind: "entries" },
+    { key: "side", kind: "text", options: [{ value: "north" }] }
+  ] }];
+  writeJson(system, "system.json", definition);
+  const file = "characters/vale.json";
+  function problems(sheet) {
+    writeJson(campaign, file, { name: "Vale", sheet });
+    return check(campaign, { systemRoot: system }).problems;
+  }
+  assert.deepEqual(problems({ hpCurrent: 3, notes: "Rope", trained: false, talents: ["Lore"],
+    side: "north", equipment: [null, "Knife"], builderState: { level: 1 } }), []);
+  assert.ok(problems({ talents: [{ title: "Lore", creationGrant: 3 }] }).some(line => line.includes("sheet.talents")));
+  for (const [key, value] of Object.entries({ hpCurrent: {}, notes: [], trained: 1,
+    talents: [{}], side: "missing", equipment: "Knife" })) {
+    assert.ok(problems({ [key]: value }).some((line) => line.includes(file) && line.includes(`sheet.${key}`)));
+  }
+});
+
 test("checks campaign vocabulary against a system repository", (context) => {
   const held = fixture();
   context.after(() => fs.rmSync(held.root, { recursive: true, force: true }));
@@ -201,6 +235,7 @@ const rejectedCases = [
     { app: "devils-toys-campaign", campaignId: "test", name: "Test", system: "*", bundleVersion: 5 },
     /bundleVersion/
   ],
+  ["wizard boolean", "room.json", { characterWizardOnEntry: "true" }, /characterWizardOnEntry/],
   ["room boolean", "room.json", { dice3dEnabled: "true" }, /dice3dEnabled/],
   ["blank NPC name", "npcs/vane.json", { name: " " }, /name/],
   ["NPC stat value", "npcs/vane.json", { name: "Vane", statblock: { hp: true } }, /statblock/],
@@ -432,4 +467,17 @@ test("checks pregenerated characters and exported NPC overrides", (context) => {
   const errors = check(campaign).problems.join("\n");
   assert.match(errors, /owner/);
   assert.match(errors, /spawned NPC/);
+});
+
+test("validates character files once, including index.json, and accepts wizard settings", (context) => {
+  const { campaign } = campaignFixture(context);
+  writeJson(campaign, "room.json", { theme: "paper", dice3dTheme: "paper", characterWizardOnEntry: false });
+  const ok = check(campaign);
+  assert.deepEqual(ok.problems, []);
+  assert.ok(ok.notes.every(note => !note.includes("paper")));
+  for (const name of ["index", "other"]) writeJson(campaign, `characters/${name}.json`, { name: "Row", owner: 42 });
+  const errors = check(campaign).problems;
+  for (const name of ["index", "other"]) {
+    assert.equal(errors.filter(line => line.includes(`characters/${name}.json`)).length, 1);
+  }
 });

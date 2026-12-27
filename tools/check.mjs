@@ -35,7 +35,10 @@ const FOLDERS = {
 };
 
 const ROOT_FILES = ["manifest.json", "campaign.md", "room.json", "calendar.json"];
-const THEMES = ["heroic", "digital", "used", "grim", "shinji", "production-type"];
+const THEMES = [
+  "heroic", "digital", "used", "grim", "shinji", "production-type", "roanapur-1995",
+  "chinese-cigarettes", "classic-dungeons", "christmas-town", "paper"
+];
 /** The dice the roller has, in step with SUPPORTED_DIE_SIDES in the application. */
 const DICE = /^\d*d(100|66|44|30|24|20|16|14|12|10|8|7|6|5|4|3)$/;
 
@@ -131,6 +134,7 @@ function readSystemContext(systemRoot) {
     id: definition.id,
     name: definition.name ?? definition.id,
     statblockFields,
+    characterFields: characterFields(definition),
     listKeys,
     sideIds,
     assetKinds,
@@ -138,6 +142,56 @@ function readSystemContext(systemRoot) {
     hasHirelings: Boolean(definition.groupPage?.hirelings),
     allowIndividualInitiative: Boolean(definition.initiative?.allowIndividualVariant)
   };
+}
+
+function characterValueIssue(kind, value) {
+  const record = (entry) =>
+    entry !== null && typeof entry === "object" && !Array.isArray(entry);
+  switch (kind) {
+    case "number":
+      return value === "" || Number.isFinite(value) ? undefined : "must be a number or an empty string";
+    case "text":
+    case "textarea":
+      return typeof value === "string" ? undefined : "must be text";
+    case "checkbox":
+      return typeof value === "boolean" ? undefined : "must be a boolean";
+    case "list":
+      return Array.isArray(value) && value.every((slot) => slot === null || typeof slot === "string")
+        ? undefined : "must be an array of text slots";
+    case "entries":
+      // Older sheets store one text block, or a list of strings.
+      return typeof value === "string" || (Array.isArray(value) && value.every((entry) =>
+        typeof entry === "string" || (record(entry) &&
+          (typeof entry.title === "string" || typeof entry.text === "string") &&
+          [entry.title, entry.text, entry.catalogueId, entry.creationGrant].every((part) => part === undefined || typeof part === "string"))))
+        ? undefined : "must contain text or character entries";
+    case "vices":
+      return Array.isArray(value) && value.every((vice) => record(vice) && typeof vice.name === "string" &&
+        [vice.triggers, vice.satisfying].every((part) => part === undefined || typeof part === "string"))
+        ? undefined : "must be an array of named vices";
+  }
+}
+
+// A standalone bundle can target several room profiles. Accept any declared
+// representation here; the server validates the effective sheet on import.
+function characterFields(definition) {
+  const composition = definition.composition;
+  const sheets = [definition.characterSheet, ...(composition?.bases ?? []).map((base) => base.characterSheet),
+    ...(composition?.modules ?? []).map((module) => module.characterSheet),
+    ...(composition?.mechanicVariants ?? []).map((variant) => variant.characterSheet)];
+  const fields = new Map();
+  for (const sheet of sheets.filter(Boolean)) {
+    const declared = [
+      ...(sheet.sections ?? []).flatMap((section) => section.fields),
+      ...(sheet.fields ?? []).map(({ field }) => field),
+      ...(sheet.lists ?? []).map(({ key }) => ({ key, kind: "list" }))
+    ];
+    for (const field of declared) {
+      if (!fields.has(field.key)) fields.set(field.key, []);
+      fields.get(field.key).push(field);
+    }
+  }
+  return fields;
 }
 
 export function check(root, { systemRoot } = {}) {
@@ -350,12 +404,6 @@ export function check(root, { systemRoot } = {}) {
       if (!audioPaths.has(track)) fail(relative, `names "${track}", which the bundle does not contain.`);
   }
 
-  for (const file of listFiles(root, "characters")) {
-    const relative = `characters/${file}`;
-    const character = readJson(root, relative);
-    if (character) checkShape(relative, character, SCHEMAS.character);
-  }
-
   for (const file of listFiles(root, "npcs")) {
     const relative = `npcs/${file}`;
     const npc = readJson(root, relative);
@@ -438,16 +486,27 @@ export function check(root, { systemRoot } = {}) {
   }
 
   for (const [folder, schema] of [
+    ["characters", SCHEMAS.character],
     ["hirelings", SCHEMAS.hireling],
     ["assets", SCHEMAS.asset]
   ]) {
     const worn = new Set();
     for (const file of listFiles(root, folder)) {
-      if (file === "index.json" || path.extname(file).toLowerCase() !== ".json") continue;
+      if ((folder !== "characters" && file === "index.json") || path.extname(file).toLowerCase() !== ".json") continue;
       const relative = `${folder}/${file}`;
       const value = readJson(root, relative);
       if (!value) continue;
       if (!checkShape(relative, value, schema)) continue;
+      if (system && folder === "characters") {
+        for (const [key, stored] of Object.entries(value.sheet ?? {})) {
+          const fields = system.characterFields.get(key);
+          if (!fields) continue;
+          const issues = fields.map((field) => characterValueIssue(field.kind, stored) ??
+            (field.options && stored !== "" && !field.options.some((option) => option.value === stored)
+              ? "must be one of the system's declared options" : undefined));
+          if (issues.every(Boolean)) fail(relative, `sheet.${key} ${[...new Set(issues)].join(" or ")}.`);
+        }
+      }
       if (system && folder === "hirelings" && !system.hasHirelings)
         fail(relative, `${system.name} has no hireling sheet, so the importer will skip this hireling.`);
       if (system && folder === "assets") {

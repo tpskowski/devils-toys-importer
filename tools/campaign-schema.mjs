@@ -53,6 +53,7 @@ export const SCHEMAS = {
     musicEnabled: boolean,
     mapNotationEnabled: boolean,
     wikiEnabled: boolean,
+    characterWizardOnEntry: boolean,
     dice3dEnabled: boolean,
     dice3dTheme: text(),
     groupState: boundedState,

@@ -1,6 +1,6 @@
 # Campaign bundle manual
 
-A campaign bundle brings prepared maps, handouts, NPCs, encounters, and other material into a room in The Devil's Toys. Player accounts, existing characters, chat, and play history stay in the room. Authors may supply unowned pregenerated characters.
+A campaign bundle brings prepared maps, handouts, NPCs, pregenerated player characters, encounters, and other material into a room in The Devil's Toys. Room exports omit player characters, accounts, chat, and play history.
 
 ## Build and import your first bundle
 
@@ -39,6 +39,7 @@ The builder prints the ZIP path. By default it writes to `dist/`, using the mani
 ├── references/          .png .jpg .jpeg .webp .md   (+ optional index.json)
 ├── audio/               .mp3 only               (+ optional index.json)
 ├── playlists/           one .json per playlist
+├── characters/          one .json per pregenerated player character
 ├── npcs/                one .json per NPC
 ├── encounters/          one .json per prepared fight
 ├── items/               index.json only
@@ -125,22 +126,19 @@ Every key optional.
   "musicEnabled": true,
   "mapNotationEnabled": false,
   "wikiEnabled": true,
+  "characterWizardOnEntry": true,
   "dice3dEnabled": false,
   "dice3dTheme": "room"
 }
 ```
 
-`theme` must be one of `heroic`, `digital`, `used`, `grim`, `shinji`, `production-type`. Anything else is dropped with a warning rather than refused.
+`theme` accepts `used`, `grim`, `shinji`, `production-type`, `roanapur-1995`, `chinese-cigarettes`, `classic-dungeons`, `christmas-town` and `paper`. The server translates the legacy themes `heroic` and `digital`. Custom themes require a matching installation.
 
-`wikiEnabled` enables the room notebook. `dice3dEnabled` enables 3D dice. `dice3dTheme` is `room` (follow the room theme) or one of the theme ids above; unknown values are ignored with a warning. All feature switches are JSON booleans, not strings.
+`wikiEnabled` enables the room notebook. In systems with a character wizard, `characterWizardOnEntry` controls whether players without an active character are invited to start it on entry. Omit the option to leave the room setting alone. `dice3dEnabled` enables 3D dice. `dice3dTheme` is `room` (follow the room theme) or one of the theme ids above; unknown values are ignored with a warning. All feature switches are JSON booleans, not strings.
 
 These are applied only if the GM ticks the box, or automatically when a room is **made** from the bundle.
 
 The optional `groupState` and `systemConfiguration` fields require a named system in the manifest. For `groupState`, use a JSON object of at most 250,000 serialized JavaScript characters. `systemConfiguration` has a nonempty `base`, an array of `modules`, a `resolutions` object and optional `modes`. Copy the configuration from a compatible room export. The destination validates the selected modules and sheets.
-
-### `characters/*.json`
-
-A pregenerated character needs a `name` of 1–80 characters and may supply a `sheet` object of at most 250,000 serialized JavaScript characters. It joins the room pool without an owner. Do not supply an account ID or use a character as a prepared encounter combatant.
 
 ### `calendar.json`
 
@@ -198,6 +196,20 @@ To do better, add `index.json` — **strict**, and its order is the display orde
 
 Every track is a path into `audio/`, and one that is not there is refused rather than dropped.
 
+### `characters/*.json`
+
+Each file creates an unassigned PC in the destination room. Players can claim it from the character pool. For example, a Toybox PC in `characters/vale.json` can start with:
+
+```json
+{ "name": "Vale", "sheet": {} }
+```
+
+Supply a name of 1–80 characters. The optional `sheet` object may contain at most 250,000 serialized JavaScript characters. It uses the destination system’s character sheet keys and values, including list keys for equipment. Omitted fields receive the same defaults as a manually created PC. Use the matching system ID when supplying system-specific values. The room sets ownership and rule context.
+
+With `--system`, the checker validates values for declared sheet fields. For DCC, use a number for `hpCurrent` and text for `equipment` (separate items with newlines). Extra builder fields are preserved. The app checks the destination room’s effective sheet when importing a new PC.
+
+Keep each PC’s bundle path stable. Re-importing the same campaign preserves an existing PC at that path, including a claimed or edited sheet. Different paths can create PCs with the same name.
+
 ### `npcs/*.json` — strict
 
 ```json
@@ -237,6 +249,7 @@ The **file name is the NPC's identity** for the rest of the bundle: encounters p
 - `name` overrides what the NPC is called in this fight; omit it to use the NPC's own name.
 - `sides` and `side` are system vocabulary — omit them and each combatant lands on `enemies` (an NPC) or `party` (a hireling).
 - **Only NPCs and hirelings can enter a prepared fight.** NPC combatants may carry string-valued `statblockText` and `statblockOverrides` with string, number or null values. A null override removes an inherited field.
+- Add player characters to a fight in the room after import.
 
 An imported encounter is always prepared, never running.
 
@@ -306,7 +319,7 @@ Portable mentions inside Wiki Markdown use bundle paths, including extensions:
 :item[The Green Blade]{path=items/index.json#green-blade}
 ```
 
-The `asset` mention names Library media, not a group asset in `assets/`. A system catalogue item may retain its system id, for example `:item[Torch]{id=toybox/torch}`, only when the destination system actually declares it. Characters and database ids do not travel. Unresolvable portable mentions become plain labels with an import report; unlike an encounter's missing map, they do not refuse the bundle. The checker validates Wiki paths, indexes, and map bindings; the app parses and resolves inline mentions against what actually imports.
+The `asset` mention names Library media, not a group asset in `assets/`. A system catalogue item may retain its system id, for example `:item[Torch]{id=toybox/torch}`, only when the destination system actually declares it. Wiki mentions of PCs export as plain labels. Unresolvable portable mentions become plain labels with an import report; unlike an encounter's missing map, they do not refuse the bundle. The checker validates Wiki paths, indexes, and map bindings; the app parses and resolves inline mentions against what actually imports.
 
 ### `tables/*.json`
 
