@@ -374,3 +374,26 @@ The format will accept a campaign that is technically fine and useless at the ta
 ## Licence
 
 The tooling and worked examples are CC0.
+
+## Standalone tools
+
+Pair this kit's `experimental/rust-port` branch with the matching [tabletop branch](https://github.com/tpskowski/the-devils-toys/tree/experimental/rust-port). Check that `devils-toys campaign --help` lists both commands before using it. The experimental CLI accepts versions 1 through 4 and manifest-free packs. Use a host that understands version 4 for Director-only data. Keep the original version when transporting existing campaigns.
+
+```sh
+devils-toys campaign check campaigns/my-campaign --system ../my-system
+devils-toys campaign build campaigns/my-campaign --system ../my-system --out dist
+```
+
+Both commands work offline. Omit `--system` if you have no local system folder. When supplied, the folder provides `devilsystem.json`, `system.json` and `items.json`. The checker can flag unsupported NPC fields, list keys, retired IDs, sides, hirelings and group assets. It cannot know which books a GM has enabled, which tags exist or how much upload space remains. Review the import preview before applying.
+
+- Check exits with 0 on success, 1 for content errors and 2 for usage errors. Add `--json` to `campaign check` for arrays named `problems` and `notes`.
+- Build checks the source before writing. Choose a separate output folder. Each builder uses stable timestamps and ordering. Compression and ZIP metadata may differ between the two builders. Compare extracted file names and contents for interchange.
+- The standalone checker reserves Windows device names, rejects symlinks and limits combined JSON, campaign overview and Wiki text to 64 MiB. Maps, audio and reference Markdown use the separate file and bundle allowances. Split oversized campaigns into parts sharing the same ID.
+- The two Node commands still run directly without installing packages. Set `DEVILS_TOYS_CAMPAIGN_BIN` to an absolute path to a trusted executable to route them through Rust. Unset it to return to Node. The optional illustration script still needs Node.
+
+To check the same fixtures through both engines from a POSIX shell, run the following in the kit directory.
+
+```sh
+npm test
+DEVILS_TOYS_CAMPAIGN_BIN=/absolute/path/to/devils-toys npm test
+```

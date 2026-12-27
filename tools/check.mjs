@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { native, checkNative } from "./native.mjs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { SCHEMAS, shapeProblems, safeWikiPath, rowRange } from "./campaign-schema.mjs";
@@ -140,6 +141,7 @@ function readSystemContext(systemRoot) {
 }
 
 export function check(root, { systemRoot } = {}) {
+  if (native) return checkNative(root, systemRoot);
   problems.length = 0;
   notes.length = 0;
 

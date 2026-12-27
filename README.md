@@ -10,3 +10,14 @@ Turn adventure PDFs, notes, maps, and other resources into a campaign ZIP for [T
 4. For local play, tell the agent which room to load. For remote play, ask for the finished ZIP and import it through **Room Config → Campaign** on your server.
 
 [Manual steps](MANUAL.md)
+
+## Experimental standalone checker and builder
+
+The companion tabletop's `experimental/rust-port` branch provides a single `devils-toys` executable for both commands. With that executable on your PATH you can check and build without installing Node.js.
+
+```sh
+devils-toys campaign check campaigns/sample-vaults-under-vane
+devils-toys campaign build campaigns/sample-vaults-under-vane --out dist
+```
+
+Use the [manual](MANUAL.md#standalone-tools) for version pairing and system-specific checks. The existing Node commands remain available.

@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { native, buildNative } from "./native.mjs";
 import path from "node:path";
 import { check } from "./check.mjs";
 import { filesUnder, zip } from "./zip.mjs";
@@ -10,6 +11,8 @@ import { filesUnder, zip } from "./zip.mjs";
  * cannot import is worse than no bundle: it arrives, it is rejected, and
  * whoever received it has to work out whose fault that is.
  */
+
+if (native) process.exit(buildNative(process.argv.slice(2)));
 
 const target = process.argv[2];
 if (!target) {
