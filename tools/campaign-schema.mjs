@@ -1,6 +1,9 @@
 /** Dependency-free checks mirroring server/src/campaign-bundles.ts and calendar.ts.
  * Optional fields stay absent: validation must not rewrite an author's bundle.
  */
+/** SUPPORTED_DIE_SIDES in the tabletop's shared/src/roll-tables.ts. */
+export const DIE_SIDES = "100|66|44|30|24|20|16|14|12|10|8|7|6|5|4|3";
+
 const text =
   (min = 0, max = Infinity, trim = false) =>
   (value) =>
@@ -13,6 +16,7 @@ const integer =
     Number.isSafeInteger(value) && value >= min && value <= max;
 const boolean = (value) => typeof value === "boolean";
 const object = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
+export const validCharacterSheet = (value) => object(value) && JSON.stringify(value).length <= 250_000;
 const array =
   (entry, max = Infinity, min = 0) =>
   (value) =>
@@ -108,7 +112,7 @@ export const SCHEMAS = {
     },
     ["listKey", "name"]
   ),
-  character: shape({ name: name(80), sheet: (value) => object(value) && JSON.stringify(value).length <= 250_000 }, ["name"]),
+  character: shape({ name: name(80), sheet: validCharacterSheet }, ["name"]),
   hireling: shape(sheet),
   asset: shape({ ...sheet, kind: name(40) }),
   obligation: shape({

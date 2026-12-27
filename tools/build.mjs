@@ -30,7 +30,8 @@ if (systemIndex > 0 && !systemRoot) {
   process.exit(2);
 }
 
-const { problems, notes } = check(root, { systemRoot });
+const preparedFiles = new Map();
+const { problems, notes } = check(root, { systemRoot, preparedFiles });
 for (const line of notes) console.log(`note  ${line}`);
 if (problems.length) {
   for (const line of problems) console.error(`WRONG ${line}`);
@@ -39,6 +40,7 @@ if (problems.length) {
 }
 
 const files = filesUnder(root);
+for (const [relative, content] of preparedFiles) files.set(relative, content);
 if (!files.size) {
   console.error(`${target} holds no files.`);
   process.exit(1);

@@ -1,0 +1,41 @@
+{
+  "name": "Bracken",
+  "sheet": {
+    "class": "warrior",
+    "level": 2,
+    "occupation": "Reindeer",
+    "alignment": "lawful",
+    "hpCurrent": 16,
+    "hpMax": 19,
+    "agility": 11,
+    "strength": 14,
+    "actionDice": "1d20",
+    "deedDie": "d4",
+    "meleeAttack": 1,
+    "meleeDamage": 1,
+    "armorClass": 10,
+    "speed": "30 ft",
+    "dccInventory": [
+      {
+        "id": "antlers", "kind": "weapon", "name": "Antlers", "quantity": 1, "notes": "",
+        "damage": "1d8", "attack": 0, "extraDamage": 0, "training": "trained",
+        "mode": "melee", "twoHanded": false, "backstab": "", "closeStrength": false
+      },
+      {
+        "id": "hooves", "kind": "weapon", "name": "Hooves", "quantity": 1, "notes": "",
+        "damage": "1d6", "attack": 0, "extraDamage": 0, "training": "trained",
+        "mode": "melee", "twoHanded": false, "backstab": "", "closeStrength": false
+      },
+      {
+        "id": "barding", "kind": "armor", "name": "Winter barding", "quantity": 1, "notes": "Fitted to Bracken",
+        "ac": 6, "speed": -5, "penalty": -6, "fumble": "1d16", "shield": false, "equipped": true
+      },
+      {
+        "id": "shield", "kind": "armor", "source": "dcc/shield", "name": "Shield", "quantity": 1, "notes": "",
+        "ac": 1, "speed": 0, "penalty": -1, "fumble": "1d8", "shield": true, "equipped": true
+      },
+      { "id": "bells", "kind": "item", "name": "Silver bell", "quantity": 3, "notes": "Wrapped in felt" },
+      { "id": "letter", "kind": "legacy", "name": "equipment", "quantity": 1, "notes": "A letter, seal intact" }
+    ]
+  }
+}
