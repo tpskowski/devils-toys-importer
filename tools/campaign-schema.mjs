@@ -23,13 +23,19 @@ const name = (max) => text(1, max, true);
 const sortOrder = integer(0, 9999);
 const wikiOrder = integer(-1_000_000, 1_000_000);
 const reference = text(1, 300);
+const record = (entry) => (value) => object(value) && Object.values(value).every(entry);
+const boundedState = (value) => object(value) && JSON.stringify(value).length <= 250_000;
+const configuration = shape(
+  { base: text(1), modules: array(text(1)), resolutions: record(text(1)), modes: record(text(1)) },
+  ["base", "modules", "resolutions"]
+);
 const sheet = { name: text(0, 120, true), sortOrder, sheet: object, portrait: reference };
 
 export const SCHEMAS = {
   manifest: shape(
     {
       app: text(),
-      bundleVersion: integer(1, 2),
+      bundleVersion: integer(1, 4),
       campaignId: pattern(/^[a-z0-9][a-z0-9-]{0,63}$/),
       name: name(120),
       version: text(0, 40, true),
@@ -48,7 +54,9 @@ export const SCHEMAS = {
     mapNotationEnabled: boolean,
     wikiEnabled: boolean,
     dice3dEnabled: boolean,
-    dice3dTheme: text()
+    dice3dTheme: text(),
+    groupState: boundedState,
+    systemConfiguration: (value) => shapeProblems(value, configuration).length === 0
   }),
   index: shape({ files: array(object, 5000) }, ["files"]),
   indexEntry: shape(
@@ -62,10 +70,14 @@ export const SCHEMAS = {
     ["file"]
   ),
   playlist: shape({ name: name(80), sortOrder, tracks: array(text(1), 2000) }, ["name"]),
+  character: shape({ name: name(80), sheet: boundedState }, ["name"]),
   npc: shape(
     {
       name: name(100),
       notes: text(0, 10000),
+      spawned: boolean,
+      sourceCatalogKey: pattern(/^(?:id|name):.+$/s),
+      catalogKey: pattern(/^(?:id|name):.+$/s),
       statblock: (value) =>
         object(value) &&
         Object.values(value).every(
@@ -89,6 +101,8 @@ export const SCHEMAS = {
   combatant: shape({
     npc: reference,
     hireling: reference,
+    statblockText: record(text()),
+    statblockOverrides: record((value) => value === null || typeof value === "string" || Number.isFinite(value)),
     name: name(120),
     side: text(1, 40),
     zone: name(60),
@@ -100,6 +114,7 @@ export const SCHEMAS = {
     {
       key: pattern(/^[a-z0-9][a-z0-9-]{0,80}$/),
       listKey: text(1, 80),
+      requires: array(text(1)),
       name: name(120),
       spec: text(0, 200, true),
       detail: text(0, 2000, true),

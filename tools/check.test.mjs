@@ -198,7 +198,7 @@ const rejectedCases = [
   [
     "future bundle",
     "manifest.json",
-    { app: "devils-toys-campaign", campaignId: "test", name: "Test", system: "*", bundleVersion: 3 },
+    { app: "devils-toys-campaign", campaignId: "test", name: "Test", system: "*", bundleVersion: 5 },
     /bundleVersion/
   ],
   ["room boolean", "room.json", { dice3dEnabled: "true" }, /dice3dEnabled/],
@@ -394,4 +394,42 @@ test("notes unknown dice themes and calendar normalization without refusing", (c
   writeJson(campaign, "calendar.json", calendar);
   assert.deepEqual(check(campaign).notes, []);
   assert.equal(result.notes.length, 4, "later checks must not mutate an earlier result");
+});
+
+test("room export versions preserve group visibility and configuration", (context) => {
+  const { campaign } = campaignFixture(context);
+  const manifest = JSON.parse(fs.readFileSync(path.join(campaign, "manifest.json")));
+  const config = { base: "core", modules: ["core"], resolutions: {}, modes: { weather: "snow" } };
+  const write = (bundleVersion, room, system = manifest.system) => {
+    writeJson(campaign, "manifest.json", { ...manifest, bundleVersion, system });
+    writeJson(campaign, "room.json", room);
+    return check(campaign).problems.join("\n");
+  };
+  const shared = { systemConfiguration: config, groupState: { supplies: 2 } };
+  const director = { ...shared, groupState: { "$director.clock": 7 } };
+  assert.equal(write(3, shared), "");
+  assert.equal(write(4, director), "");
+  assert.match(write(2, shared), /bundleVersion 3/);
+  assert.match(write(3, director), /Director.*bundleVersion 4/);
+  assert.match(write(4, director, "*"), /named system/);
+  assert.match(write(4, { systemConfiguration: { ...config, unknown: true } }), /systemConfiguration/);
+  assert.match(write(4, { groupState: { large: "x".repeat(250_000) } }), /groupState/);
+  fs.unlinkSync(path.join(campaign, "manifest.json"));
+  assert.match(check(campaign).problems.join("\n"), /named system/);
+});
+
+test("checks pregenerated characters and exported NPC overrides", (context) => {
+  const { campaign } = campaignFixture(context);
+  writeJson(campaign, "characters/hero.json", { name: "Hero", sheet: { hp: 10 } });
+  writeJson(campaign, "npcs/minion.json", { name: "Minion", spawned: true, sourceCatalogKey: "id:minion" });
+  writeJson(campaign, "encounters/test.json", {
+    name: "Test", combatants: [{ npc: "npcs/minion.json", statblockText: { desc: "Ready" }, statblockOverrides: { hp: 2, removed: null } }]
+  });
+  writeJson(campaign, "items/index.json", { added: [{ name: "Torch", listKey: "equipment", requires: ["core"] }] });
+  assert.deepEqual(check(campaign).problems, []);
+  writeJson(campaign, "characters/hero.json", { name: "Hero", owner: 1 });
+  writeJson(campaign, "npcs/minion.json", { name: "Minion", spawned: true, catalogKey: "name:minion" });
+  const errors = check(campaign).problems.join("\n");
+  assert.match(errors, /owner/);
+  assert.match(errors, /spawned NPC/);
 });

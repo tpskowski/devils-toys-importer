@@ -22,6 +22,7 @@ const FOLDERS = {
   references: [".png", ".jpg", ".jpeg", ".webp", ".md"],
   audio: [".mp3"],
   playlists: [".json"],
+  characters: [".json"],
   npcs: [".json"],
   encounters: [".json"],
   items: [".json"],
@@ -241,6 +242,16 @@ export function check(root, { systemRoot } = {}) {
   const room = fs.existsSync(path.join(root, "room.json")) ? readJson(root, "room.json") : undefined;
   if (room) {
     checkShape("room.json", room, SCHEMAS["room.json"]);
+    // Even an empty group is a declaration. Never offer to downgrade
+    // Director values into a version whose readers would treat them as public.
+    if (room.groupState !== undefined || room.systemConfiguration !== undefined) {
+      if (!manifest?.system || manifest.system === "*")
+        fail("room.json", "groupState and systemConfiguration require a named system in manifest.json.");
+      if (manifest?.bundleVersion < 3)
+        fail("room.json", "groupState and systemConfiguration require bundleVersion 3 or later.");
+      if (manifest?.bundleVersion < 4 && Object.keys(room.groupState ?? {}).some((key) => key.startsWith("$director.")))
+        fail("room.json", "Director group values require bundleVersion 4.");
+    }
     if (room.theme && !THEMES.includes(room.theme))
       note("room.json", `names the theme "${room.theme}", which is not one this application has. It will be ignored.`);
     if (room.dice3dTheme !== undefined && room.dice3dTheme !== "room" && !THEMES.includes(room.dice3dTheme))
@@ -337,11 +348,18 @@ export function check(root, { systemRoot } = {}) {
       if (!audioPaths.has(track)) fail(relative, `names "${track}", which the bundle does not contain.`);
   }
 
-  for (const file of listFiles(root, "npcs").filter((file) => file !== "index.json")) {
+  for (const file of listFiles(root, "characters")) {
+    const relative = `characters/${file}`;
+    const character = readJson(root, relative);
+    if (character) checkShape(relative, character, SCHEMAS.character);
+  }
+
+  for (const file of listFiles(root, "npcs")) {
     const relative = `npcs/${file}`;
     const npc = readJson(root, relative);
     if (!npc) continue;
     if (!checkShape(relative, npc, SCHEMAS.npc)) continue;
+    if (npc.spawned && npc.catalogKey) fail(relative, "a spawned NPC cannot be a catalogue override.");
     if (system && npc.statblock && typeof npc.statblock === "object" && !Array.isArray(npc.statblock)) {
       for (const [key, value] of Object.entries(npc.statblock)) {
         const field = system.statblockFields.get(key);
@@ -376,6 +394,8 @@ export function check(root, { systemRoot } = {}) {
       if (!checkShape(relative, combatant, SCHEMAS.combatant)) continue;
       if (Boolean(combatant?.npc) === Boolean(combatant?.hireling))
         fail(relative, "has a combatant that is neither one NPC nor one hireling.");
+      if ((combatant.statblockText || combatant.statblockOverrides) && !combatant.npc)
+        fail(relative, "statblock changes require an NPC.");
       if (combatant?.npc && !npcPaths.has(combatant.npc))
         fail(relative, `names "${combatant.npc}", which the bundle does not contain.`);
       if (combatant?.hireling && !hirelingPaths.has(combatant.hireling))

@@ -1,6 +1,6 @@
 # Campaign bundle manual
 
-A campaign bundle brings prepared maps, handouts, NPCs, encounters, and other material into a room in The Devil's Toys. Player accounts, characters, chat, and play history stay in the room.
+A campaign bundle brings prepared maps, handouts, NPCs, encounters, and other material into a room in The Devil's Toys. Player accounts, existing characters, chat, and play history stay in the room. Authors may supply unowned pregenerated characters.
 
 ## Build and import your first bundle
 
@@ -92,7 +92,7 @@ Unknown keys are ignored here rather than refused, but do not rely on it.
 ```json
 {
   "app": "devils-toys-campaign",
-  "bundleVersion": 2,
+  "bundleVersion": 3,
   "campaignId": "sample-vaults-under-vane",
   "name": "The Vaults Under Vane",
   "version": "1.0",
@@ -102,7 +102,7 @@ Unknown keys are ignored here rather than refused, but do not rely on it.
 }
 ```
 
-- `app` is exactly this value. Write `bundleVersion: 2` for current bundles, including Wiki content. Version 1 bundles remain readable; versions above 2 are refused.
+- `app` is exactly this value. Versions 1 through 4 are readable. Use version 3 for room configuration or shared group values and version 4 whenever a group key begins with `$director.`. Older versions cannot safely represent those private values.
 - `campaignId` matches `^[a-z0-9][a-z0-9-]{0,63}$`. **It is the campaign's identity forever**: a room remembers what an import left, keyed on this, so a corrected version of the same campaign must keep the same `campaignId` or it will land as a second campaign beside the first. The examples in this repository prefix theirs `sample-` so they stand apart from real work; name yours for the campaign, not for this kit.
 - `system` is a system id matching `^[a-z][a-z0-9-]{1,31}$`, or `"*"` for a campaign that needs none.
 - `version` is free text and is shown to the GM. Move it on when you revise a campaign.
@@ -135,6 +135,12 @@ Every key optional.
 `wikiEnabled` enables the room notebook. `dice3dEnabled` enables 3D dice. `dice3dTheme` is `room` (follow the room theme) or one of the theme ids above; unknown values are ignored with a warning. All feature switches are JSON booleans, not strings.
 
 These are applied only if the GM ticks the box, or automatically when a room is **made** from the bundle.
+
+The optional `groupState` and `systemConfiguration` fields require a named system in the manifest. For `groupState`, use a JSON object of at most 250,000 serialized JavaScript characters. `systemConfiguration` has a nonempty `base`, an array of `modules`, a `resolutions` object and optional `modes`. Copy the configuration from a compatible room export. The destination validates the selected modules and sheets.
+
+### `characters/*.json`
+
+A pregenerated character needs a `name` of 1–80 characters and may supply a `sheet` object of at most 250,000 serialized JavaScript characters. It joins the room pool without an owner. Do not supply an account ID or use a character as a prepared encounter combatant.
 
 ### `calendar.json`
 
@@ -230,7 +236,7 @@ The **file name is the NPC's identity** for the rest of the bundle: encounters p
 - Each combatant has **exactly one** of `npc` or `hireling`. Neither, or both, is refused.
 - `name` overrides what the NPC is called in this fight; omit it to use the NPC's own name.
 - `sides` and `side` are system vocabulary — omit them and each combatant lands on `enemies` (an NPC) or `party` (a hireling).
-- **Characters never travel.** A campaign carries no people, so there is no way to put a player character in a prepared fight.
+- **Only NPCs and hirelings can enter a prepared fight.** NPC combatants may carry string-valued `statblockText` and `statblockOverrides` with string, number or null values. A null override removes an inherited field.
 
 An imported encounter is always prepared, never running.
 
